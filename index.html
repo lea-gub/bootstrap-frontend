@@ -1,15 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
 <html>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Bootstrap demo</title>
-        <link href="C:\Users\gubse\OneDrive - bbw.ch\BBW\3. Lehrjahr\1.Semester\EDB - PP\Web\bootstrap-frontend\styles.css">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-    </head>
+        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    </head> 
     <body>
-        <header></header>
+        <header>
+            <nav class="navbar navbar-expand-lg bg-secondary-subtle">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="#" data-view="start">
+                        <span class="logo"></span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                         data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
+                            aria-label="Menü umschalten">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="menu">
+                        <ul class="navbar-nav mx-auto">
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="start">Start</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="katze">Katzenbild</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="bitcoin">Bitcoin</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="wetter">Wetter</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="strom">Stromtankstellen</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-view="karte">Karte</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <main class="container py-4">
+
+        <!-- Startseite -->
+        <section id="view-start">
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Katzenbild</h5>
+                            <p class="card-text">Zeigt ein zufälliges Katzenbild an.</p>
+                            <button class="btn btn-secondary mt-auto align-self-center" data-view="katze">Öffnen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Bitcoin-Preis</h5>
+                            <p class="card-text">Aktueller Preis in USD und CHF.</p>
+                            <button class="btn btn-secondary mt-auto align-self-center" data-view="bitcoin">Öffnen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Wetter</h5>
+                            <p class="card-text">Aktuelles Wetter für feste Koordinaten.</p>
+                            <button class="btn btn-secondary mt-auto align-self-center" data-view="wetter">Öffnen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Stromtankstellen</h5>
+                            <p class="card-text">Die 5 nächstgelegenen Ladestationen.</p>
+                            <button class="btn btn-secondary mt-auto align-self-center" data-view="strom">Öffnen</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Karte</h5>
+                            <p class="card-text">Kartenausschnitt zentriert auf einen festen Ort.</p>
+                            <button class="btn btn-secondary mt-auto align-self-center" data-view="karte">Öffnen</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+          <!-- Detailseiten (alle gleich aufgebaut, nur Platzhalter) -->
+
+        <!-- a) Katzenbild -->
+        <section id="view-katze" class="view d-none text-center">
+            <h1 class="mb-4">Zufälliges Katzenbild</h1>
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="katze-output" class="border rounded bg-body-secondary p-4 content-box">
+                        <span class="text-muted">Platzhalter: Katzenbild</span>
+                    </div>
+                </div>
+            </div>
+            <button id="katze-button" class="btn btn-secondary mt-4">Bild anzeigen</button>
+        </section>
+
+        <!-- b) Bitcoin -->
+        <section id="view-bitcoin" class="view d-none text-center">
+            <h1 class="mb-4">Bitcoin-Preis</h1>
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="bitcoin-output" class="border rounded bg-body-secondary p-4 content-box">
+                        <span class="text-muted">Platzhalter: Preis in USD und CHF</span>
+                    </div>
+                </div>
+            </div>
+            <button id="bitcoin-button" class="btn btn-secondary mt-4">Preis anzeigen</button>
+        </section>
+
+        <!-- c) Wetter -->
+        <section id="view-wetter" class="view d-none text-center">
+            <h1 class="mb-4">Aktuelles Wetter</h1>
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="wetter-output" class="border rounded bg-body-secondary p-4 content-box">
+                        <span class="text-muted">Platzhalter: Wetterdaten</span>
+                    </div>
+                </div>
+            </div>
+            <button id="wetter-button" class="btn btn-secondary mt-4">Wetter anzeigen</button>
+        </section>
+
+        <!-- d) Stromtankstellen -->
+        <section id="view-strom" class="view d-none text-center">
+            <h1 class="mb-4">Stromtankstellen</h1>
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="strom-output" class="border rounded bg-body-secondary p-4 content-box">
+                        <span class="text-muted">Platzhalter: Liste der 5 nächsten Tankstellen</span>
+                    </div>
+                </div>
+            </div>
+            <button id="strom-button" class="btn btn-secondary mt-4">Tankstellen anzeigen</button>
+        </section>
+
+        <!-- e) Karte -->
+        <section id="view-karte" class="view d-none text-center">
+            <h1 class="mb-4">Kartenausschnitt</h1>
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div id="karte-output" class="border rounded bg-body-secondary p-4 content-box">
+                        <span class="text-muted">Platzhalter: Karte</span>
+                    </div>
+                </div>
+            </div>
+            <button id="karte-button" class="btn btn-secondary mt-4">Karte anzeigen</button>
+        </section>
         <div></div>
-        <script src="C:\Users\gubse\OneDrive - bbw.ch\BBW\3. Lehrjahr\1.Semester\EDB - PP\Web\bootstrap-frontend\app.js"></script>
+        <script src="app.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     </body>
 </html>
