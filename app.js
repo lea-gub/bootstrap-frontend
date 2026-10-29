@@ -105,3 +105,89 @@ async function loadWeather() {
 }
 
 weatherBtn.addEventListener("click", loadWeather);
+
+// ---------- Stromtankstellen ----------
+const WINT_LAT = 47.4988;  // Winterthur (hardcoded)
+const WINT_LON = 8.7237;
+
+const STATIONS_URL =
+    "https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet.json";
+
+const stationsBtn = document.getElementById("stations-btn");
+const stationsOutput = document.getElementById("stations-output");
+
+// Entfernung zwischen zwei Koordinaten in km (Haversine-Formel)
+function distanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Erdradius in km
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function loadStations() {
+    stationsOutput.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+
+    try {
+        const response = await fetch(STATIONS_URL);
+
+        if (!response.ok) {
+            throw new Error("HTTP-Fehler: " + response.status);
+        }
+
+        const data = await response.json();
+        const records = data.EVSEData[0].EVSEDataRecord;
+
+        // Mehrere Ladepunkte am gleichen Standort zu einer Station zusammenfassen
+        const stations = new Map();
+
+        for (const rec of records) {
+            // Koordinaten stehen als Text: "47.498072 7.558353"
+            const [lat, lon] = rec.GeoCoordinates.Google.split(" ").map(parseFloat);
+
+            // Einträge ohne gültige Koordinaten ("None None") überspringen
+            if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+
+            const key = rec.GeoCoordinates.Google;
+
+            if (stations.has(key)) {
+                stations.get(key).points++;
+            } else {
+                const nameObj = rec.ChargingStationNames.find((n) => n.lang === "de")
+                    || rec.ChargingStationNames[0];
+
+                stations.set(key, {
+                    name: nameObj ? nameObj.value : "Ladestation",
+                    address: `${rec.Address.Street}, ${rec.Address.PostalCode} ${rec.Address.City}`,
+                    km: distanceKm(WINT_LAT, WINT_LON, lat, lon),
+                    points: 1,
+                });
+            }
+        }
+
+        // Nach Entfernung sortieren und die 5 nächsten nehmen
+        const nearest = [...stations.values()]
+            .sort((a, b) => a.km - b.km)
+            .slice(0, 5);
+
+        stationsOutput.innerHTML = `
+            <ul class="list-group">
+                ${nearest.map((s) => `
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>${s.name}</strong>
+                            <span class="badge text-bg-secondary">${s.km.toFixed(1)} km</span>
+                        </div>
+                        <small class="text-secondary">${s.address} · ${s.points} Ladepunkt(e)</small>
+                    </li>`).join("")}
+            </ul>`;
+    } catch (error) {
+        stationsOutput.innerHTML = '<div class="alert alert-danger">Die Ladestationen konnten nicht geladen werden.</div>';
+        console.error(error);
+    }
+}
+
+stationsBtn.addEventListener("click", loadStations);
