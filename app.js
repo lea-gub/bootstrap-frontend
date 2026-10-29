@@ -65,3 +65,43 @@ async function loadBitcoin() {
 }
 
 btcBtn.addEventListener("click", loadBitcoin);
+
+// ---------- Wetter ----------
+const LAT = 47.3769;
+const LON = 8.5417;
+
+const weatherBtn = document.getElementById("weather-btn");
+const weatherOutput = document.getElementById("weather-output");
+
+async function loadWeather() {
+    weatherOutput.innerHTML = '<div class="spinner-border" role="status"></div>';
+
+    // Die Konstanten werden direkt in die URL eingesetzt
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=1&timezone=Europe/Zurich`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("HTTP-Fehler: " + response.status);
+        }
+
+        const data = await response.json();
+
+        // Die Werte stehen in Arrays, bei forecast_days=1 gibt es nur Index 0
+        const tmax = Math.round(data.daily.temperature_2m_max[0]);
+        const tmin = Math.round(data.daily.temperature_2m_min[0]);
+        const rain = data.daily.precipitation_sum[0].toFixed(1);
+
+        weatherOutput.innerHTML = `
+            <p class="mb-1"><strong>Ort:</strong> Zürich, CH</p>
+            <p class="text-secondary mb-0">
+                Heute: Tmax ${tmax}°C, Tmin ${tmin}°C, Niederschlag ${rain} mm
+            </p>`;
+    } catch (error) {
+        weatherOutput.innerHTML = '<div class="alert alert-danger">Das Wetter konnte nicht geladen werden.</div>';
+        console.error(error);
+    }
+}
+
+weatherBtn.addEventListener("click", loadWeather);
