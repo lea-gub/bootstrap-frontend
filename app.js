@@ -191,3 +191,41 @@ async function loadStations() {
 }
 
 stationsBtn.addEventListener("click", loadStations);
+
+// ---------- Karte ----------
+// Die Konstanten WINT_LAT und WINT_LON sind schon im Block "Stromtankstellen" definiert
+const MAP_ZOOM = 14;
+
+const mapBtn = document.getElementById("map-btn");
+const mapDiv = document.getElementById("map");
+let map = null;   // wird beim ersten Klick erstellt
+
+function toggleMap() {
+    mapDiv.classList.toggle("d-none");
+    const isOpen = !mapDiv.classList.contains("d-none");
+    mapBtn.textContent = isOpen ? "Schliessen" : "Öffnen";
+
+    if (!isOpen) return;
+
+    if (map === null) {
+        // Karte erstellen und auf Winterthur zentrieren
+        map = L.map("map").setView([WINT_LAT, WINT_LON], MAP_ZOOM);
+
+        // Kartenkacheln von swisstopo (Geoportal des Bundes)
+        L.tileLayer(
+            "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+            {
+                maxZoom: 18,
+                attribution: '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
+            }
+        ).addTo(map);
+
+        // Marker am Zentrum
+        L.marker([WINT_LAT, WINT_LON]).addTo(map).bindPopup("Winterthur");
+    } else {
+        // Karte war versteckt: Grösse neu berechnen
+        map.invalidateSize();
+    }
+}
+
+mapBtn.addEventListener("click", toggleMap);
