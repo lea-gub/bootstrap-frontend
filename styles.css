@@ -1,0 +1,61 @@
+/* ========== 1. Eigene Farben und Schrift an einem Ort ========== */
+:root {
+    /* Hier änderst du die Farben, der Rest passt sich an */
+    --main-color: #1f3d2f;        /* Buttons */
+    --main-color-hover: #0e3020;  /* Buttons beim Darüberfahren */
+    --nav-bg: #0e3020;            /* Navigationsleiste */
+    --nav-text: #ffffff;          /* Schrift in der Navigationsleiste */
+    --text-color: #000000;        /* normaler Text */
+    --heading-color: #1f3d2f;     /* Überschriften */
+    --page-bg: #f4f7f5;           /* Seitenhintergrund */
+
+    /* Schrift (Bootstrap-Variablen überschreiben) */
+    --bs-body-font-family: "Poppins", system-ui, sans-serif;
+    --bs-body-font-size: 1rem;
+    --bs-body-color: var(--text-color);
+    --bs-body-bg: var(--page-bg);
+}
+
+/* Optional: Google Font laden (passend zu "Poppins" oben) */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap");
+
+
+/* ========== 2. Navigationsleiste ========== */
+/* !important ist nötig, weil die Klasse bg-secondary-subtle in index.html
+   selbst mit !important arbeitet */
+header .navbar {
+    background-color: var(--nav-bg) !important;
+}
+
+.navbar-brand {
+    color: var(--nav-text) !important;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+
+/* ========== 3. Buttons ========== */
+.btn-secondary {
+    --bs-btn-color: #ffffff;                    /* Schriftfarbe */
+    --bs-btn-bg: var(--main-color);             /* Hintergrund */
+    --bs-btn-border-color: var(--main-color);   /* Rahmen */
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--main-color-hover);
+    --bs-btn-hover-border-color: var(--main-color-hover);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--main-color-hover);
+    --bs-btn-active-border-color: var(--main-color-hover);
+    --bs-btn-border-radius: 1rem;               /* runde Ecken */
+    --bs-btn-font-weight: 600;
+}
+
+
+/* ========== 4. Schriften in den Karten ========== */
+.card-title {
+    color: var(--heading-color);
+    font-weight: 600;
+}
+
+.card-text {
+    color: #555555;
+}
