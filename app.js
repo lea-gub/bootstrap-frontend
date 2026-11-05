@@ -21,7 +21,6 @@ async function loadCat() {
     }
 }
 
-catBtn.addEventListener("click", loadCat);
 
 // ---------- Bitcoin-Preis ----------
 const btcBtn = document.getElementById("btc-btn");
@@ -64,7 +63,6 @@ async function loadBitcoin() {
     }
 }
 
-btcBtn.addEventListener("click", loadBitcoin);
 
 // ---------- Wetter (Highcharts) ----------
 const LAT = 47.3769;
@@ -169,7 +167,6 @@ async function loadWeather() {
     }
 }
 
-weatherBtn.addEventListener("click", loadWeather);
 
 // ---------- Stromtankstellen ----------
 const STATIONS_URL =
@@ -434,4 +431,70 @@ mapBtn.addEventListener("click", searchPlace);
 // Mit Enter im Eingabefeld suchen
 mapInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter") searchPlace();
+});
+
+// ---------- Anzeigen / Ausblenden (Toggle) ----------
+// Erster Klick: laden und anzeigen. Zweiter Klick: wieder ausblenden.
+function makeToggle(button, output, load, hide) {
+    let busy = false;   // Klicks während des Ladens ignorieren
+
+    button.addEventListener("click", async () => {
+        if (busy) return;
+
+        // Es wird gerade etwas angezeigt -> ausblenden
+        if (output.innerHTML.trim() !== "") {
+            hide();
+            return;
+        }
+
+        busy = true;
+        try {
+            await load();
+        } finally {
+            busy = false;
+        }
+    });
+}
+
+makeToggle(catBtn, catOutput, loadCat, () => {
+    catOutput.innerHTML = "";
+});
+
+makeToggle(btcBtn, btcOutput, loadBitcoin, () => {
+    btcOutput.innerHTML = "";
+});
+
+makeToggle(weatherBtn, weatherOutput, loadWeather, () => {
+    if (weatherChart) {
+        weatherChart.destroy();
+        weatherChart = null;
+    }
+    weatherOutput.innerHTML = "";
+});
+
+// ---------- Navigation ----------
+const views = document.querySelectorAll("main > section");
+const navLinks = document.querySelectorAll("[data-view]");
+
+function showView(name) {
+    views.forEach((v) => v.classList.toggle("d-none", v.id !== "view-" + name));
+
+    navLinks.forEach((l) => {
+        if (l.classList.contains("nav-link")) {
+            l.classList.toggle("active", l.dataset.view === name);
+        }
+    });
+
+    // Karte und Chart nach dem Einblenden neu an die Grösse anpassen
+    if (name === "features") {
+        if (map) map.invalidateSize();
+        if (weatherChart) weatherChart.reflow();
+    }
+}
+
+navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+        event.preventDefault();
+        showView(link.dataset.view);
+    });
 });

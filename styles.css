@@ -59,3 +59,15 @@ header .navbar {
 .card-text {
     color: #555555;
 }
+
+/* ========== 5. Navigation ========== */
+.navbar .nav-link {
+    color: var(--nav-text);
+    opacity: 0.75;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: var(--nav-text);
+    opacity: 1;
+}
