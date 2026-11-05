@@ -66,21 +66,25 @@ async function loadBitcoin() {
 
 btcBtn.addEventListener("click", loadBitcoin);
 
-// ---------- Wetter ----------
+// ---------- Wetter (Highcharts) ----------
 const LAT = 47.3769;
 const LON = 8.5417;
 
 const weatherBtn = document.getElementById("weather-btn");
 const weatherOutput = document.getElementById("weather-output");
+let weatherChart = null;   // Referenz, damit ein alter Chart beim erneuten Klick zerstört wird
+
+// Stündliche Temperatur und Niederschlag für 5 Tage (MeteoSwiss-Modell)
+const WEATHER_URL =
+    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
+    `&hourly=temperature_2m,precipitation&forecast_days=5` +
+    `&models=meteoswiss_icon_seamless&timezone=Europe/Zurich`;
 
 async function loadWeather() {
     weatherOutput.innerHTML = '<div class="spinner-border" role="status"></div>';
 
-    // Die Konstanten werden direkt in die URL eingesetzt
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=1&timezone=Europe/Zurich`;
-
     try {
-        const response = await fetch(url);
+        const response = await fetch(WEATHER_URL);
 
         if (!response.ok) {
             throw new Error("HTTP-Fehler: " + response.status);
@@ -88,16 +92,77 @@ async function loadWeather() {
 
         const data = await response.json();
 
-        // Die Werte stehen in Arrays, bei forecast_days=1 gibt es nur Index 0
-        const tmax = Math.round(data.daily.temperature_2m_max[0]);
-        const tmin = Math.round(data.daily.temperature_2m_min[0]);
-        const rain = data.daily.precipitation_sum[0].toFixed(1);
+        // Zeiten kommen als lokale Zeit ("2026-11-05T14:00"). Wir hängen "Z" an und
+        // lassen Highcharts in UTC rechnen, so zeigt die Achse genau diese Uhrzeiten an.
+        const times = data.hourly.time.map((t) => Date.parse(t + "Z"));
+        const temps = data.hourly.temperature_2m;
+        const rain = data.hourly.precipitation;
 
-        weatherOutput.innerHTML = `
-            <p class="mb-1"><strong>Ort:</strong> Zürich, CH</p>
-            <p class="text-secondary mb-0">
-                Heute: Tmax ${tmax}°C, Tmin ${tmin}°C, Niederschlag ${rain} mm
-            </p>`;
+        const tempData = times.map((t, i) => [t, temps[i]]);
+        const rainData = times.map((t, i) => [t, rain[i]]);
+
+        // Container leeren (Spinner entfernen) und alten Chart aufräumen
+        if (weatherChart) weatherChart.destroy();
+        weatherOutput.innerHTML = '<div id="weather-chart"></div>';
+
+        weatherChart = Highcharts.chart("weather-chart", {
+            chart: {
+                height: 320,
+                zoomType: "x",
+                style: { fontFamily: "inherit" }
+            },
+            time: { useUTC: true },
+            title: { text: "Zürich – nächste 5 Tage", style: { fontSize: "1rem" } },
+            credits: { enabled: false },
+            accessibility: { enabled: false },
+            xAxis: {
+                type: "datetime",
+                tickInterval: 24 * 3600 * 1000,
+                dateTimeLabelFormats: { day: "%a %e.%m." },
+                crosshair: true
+            },
+            yAxis: [
+                {   // 0: Temperatur (links)
+                    title: { text: "Temperatur (°C)" },
+                    labels: { format: "{value}°" }
+                },
+                {   // 1: Niederschlag (rechts)
+                    title: { text: "Niederschlag (mm)" },
+                    labels: { format: "{value}" },
+                    opposite: true,
+                    min: 0,
+                    allowDecimals: true
+                }
+            ],
+            tooltip: {
+                shared: true,
+                xDateFormat: "%A, %e.%m. %H:%M Uhr"
+            },
+            legend: { enabled: true },
+            plotOptions: {
+                column: { pointPadding: 0, groupPadding: 0, borderWidth: 0 },
+                series: { marker: { enabled: false } }
+            },
+            series: [
+                {
+                    name: "Niederschlag",
+                    type: "column",
+                    yAxis: 1,
+                    data: rainData,
+                    color: "#4a90d9",
+                    tooltip: { valueSuffix: " mm" }
+                },
+                {
+                    name: "Temperatur",
+                    type: "spline",
+                    yAxis: 0,
+                    data: tempData,
+                    color: "#d9534f",
+                    zIndex: 2,
+                    tooltip: { valueSuffix: " °C" }
+                }
+            ]
+        });
     } catch (error) {
         weatherOutput.innerHTML = '<div class="alert alert-danger">Das Wetter konnte nicht geladen werden.</div>';
         console.error(error);
