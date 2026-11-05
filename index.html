@@ -91,12 +91,20 @@
                     <div class="card h-100 text-center">
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">Karte</h5>
-                            <p class="card-text">Kartenausschnitt zentriert auf einen festen Ort.</p>
+                            <p class="card-text">Kartenausschnitt zentriert auf einen Ort deiner Wahl.</p>
+
+                            <!-- Suche nach Ort -->
+                            <div class="input-group mb-3">
+                                <input id="map-input" type="text" class="form-control" placeholder="Ort, z. B. Bern"
+                                       aria-label="Ort">
+                                <button id="map-btn" class="btn btn-secondary" type="button">Suchen</button>
+                            </div>
+
+                            <!-- Hier erscheinen Hinweise (Ladeanzeige, Fehler) -->
+                            <div id="map-message"></div>
 
                             <!-- Hier wird die Karte eingefügt (Höhe ist zwingend nötig) -->
                             <div id="map" class="mb-3 rounded d-none" style="height: 300px;"></div>
-
-                            <button id="map-btn" class="btn btn-secondary mt-auto align-self-center">Öffnen</button>
                         </div>
                     </div>
                 </div>

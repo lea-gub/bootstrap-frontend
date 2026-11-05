@@ -283,12 +283,13 @@ stationsBtn.addEventListener("click", loadStations);
 const plzInput = document.getElementById("stations-plz");
 const plzBtn = document.getElementById("stations-plz-btn");
 
-// Koordinaten (WGS84) einer PLZ über die swisstopo-Suche ermitteln
-// Liefert { lat, lon } oder null, wenn die PLZ nicht existiert
-async function geocodePlz(plz) {
+// Koordinaten (WGS84) über die swisstopo-Suche ermitteln
+// origins legt fest, was gesucht wird (z. B. "zipcode" oder "gg25,zipcode,gazetteer")
+// Liefert { lat, lon, label } oder null, wenn nichts gefunden wurde
+async function geocode(searchText, origins) {
     const url =
         "https://api3.geo.admin.ch/rest/services/api/SearchServer" +
-        `?searchText=${plz}&type=locations&origins=zipcode&sr=4326&limit=1`;
+        `?searchText=${encodeURIComponent(searchText)}&type=locations&origins=${origins}&sr=4326&limit=1`;
 
     const response = await fetch(url);
 
@@ -300,9 +301,13 @@ async function geocodePlz(plz) {
 
     if (!data.results || data.results.length === 0) return null;
 
-    const { lat, lon } = data.results[0].attrs;
-    return { lat, lon };
+    const { lat, lon, label } = data.results[0].attrs;
+    // Das Label enthält HTML-Tags (z. B. <b>), diese entfernen wir
+    return { lat, lon, label: String(label || "").replace(/<[^>]*>/g, "") };
 }
+
+// PLZ-Suche: nur nach Postleitzahlen suchen
+const geocodePlz = (plz) => geocode(plz, "zipcode");
 
 async function searchStationsByPlz() {
     const plz = plzInput.value.trim();
@@ -342,39 +347,71 @@ plzInput.addEventListener("keydown", (event) => {
 });
 
 // ---------- Karte ----------
-// Die Konstanten WINT_LAT und WINT_LON sind schon im Block "Stromtankstellen" definiert
 const MAP_ZOOM = 14;
 
+const mapInput = document.getElementById("map-input");
 const mapBtn = document.getElementById("map-btn");
+const mapMessage = document.getElementById("map-message");
 const mapDiv = document.getElementById("map");
-let map = null;   // wird beim ersten Klick erstellt
+let map = null;          // wird bei der ersten erfolgreichen Suche erstellt
+let mapMarker = null;    // aktueller Marker, wird bei jeder Suche ersetzt
 
-function toggleMap() {
-    mapDiv.classList.toggle("d-none");
-    const isOpen = !mapDiv.classList.contains("d-none");
-    mapBtn.textContent = isOpen ? "Schliessen" : "Öffnen";
+async function searchPlace() {
+    const query = mapInput.value.trim();
 
-    if (!isOpen) return;
+    if (query === "") {
+        mapMessage.innerHTML = '<div class="alert alert-warning">Bitte einen Ort eingeben.</div>';
+        return;
+    }
 
-    if (map === null) {
-        // Karte erstellen und auf Winterthur zentrieren
-        map = L.map("map").setView([WINT_LAT, WINT_LON], MAP_ZOOM);
+    mapMessage.innerHTML = spinnerHtml;
 
-        // Kartenkacheln von swisstopo (Geoportal des Bundes)
-        L.tileLayer(
-            "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
-            {
-                maxZoom: 18,
-                attribution: '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
-            }
-        ).addTo(map);
+    try {
+        // Gemeinden, PLZ und Ortsnamen durchsuchen
+        const place = await geocode(query, "gg25,zipcode,gazetteer");
 
-        // Marker am Zentrum
-        L.marker([WINT_LAT, WINT_LON]).addTo(map).bindPopup("Winterthur");
-    } else {
-        // Karte war versteckt: Grösse neu berechnen
-        map.invalidateSize();
+        if (!place) {
+            // textContent statt innerHTML, damit die Eingabe nicht als HTML gedeutet wird
+            mapMessage.innerHTML = '<div class="alert alert-warning"></div>';
+            mapMessage.firstChild.textContent = `Der Ort «${query}» wurde nicht gefunden.`;
+            return;
+        }
+
+        mapMessage.innerHTML = "";
+
+        // Karte sichtbar machen (Leaflet braucht dafür einen sichtbaren Container)
+        mapDiv.classList.remove("d-none");
+
+        if (map === null) {
+            map = L.map("map");
+
+            // Kartenkacheln von swisstopo (Geoportal des Bundes)
+            L.tileLayer(
+                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+                {
+                    maxZoom: 18,
+                    attribution: '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
+                }
+            ).addTo(map);
+        } else {
+            // Karte war versteckt oder wurde gerade eingeblendet: Grösse neu berechnen
+            map.invalidateSize();
+        }
+
+        // Auf den gefundenen Ort zentrieren und Marker setzen (alter Marker wird entfernt)
+        map.setView([place.lat, place.lon], MAP_ZOOM);
+
+        if (mapMarker) mapMarker.remove();
+        mapMarker = L.marker([place.lat, place.lon]).addTo(map).bindPopup(place.label || query);
+    } catch (error) {
+        mapMessage.innerHTML = '<div class="alert alert-danger">Die Karte konnte nicht geladen werden.</div>';
+        console.error(error);
     }
 }
 
-mapBtn.addEventListener("click", toggleMap);
+mapBtn.addEventListener("click", searchPlace);
+
+// Mit Enter im Eingabefeld suchen
+mapInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") searchPlace();
+});
