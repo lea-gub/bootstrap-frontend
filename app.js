@@ -193,62 +193,84 @@ function distanceKm(lat1, lon1, lat2, lon2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// Alle Ladestationen laden und pro Standort zusammenfassen (wird nur einmal geladen)
+let stationsCache = null;
+
+async function fetchStations() {
+    if (stationsCache) return stationsCache;
+
+    const response = await fetch(STATIONS_URL);
+
+    if (!response.ok) {
+        throw new Error("HTTP-Fehler: " + response.status);
+    }
+
+    const data = await response.json();
+    const records = data.EVSEData[0].EVSEDataRecord;
+
+    // Mehrere Ladepunkte am gleichen Standort zu einer Station zusammenfassen
+    const stations = new Map();
+
+    for (const rec of records) {
+        // Koordinaten stehen als Text: "47.498072 7.558353"
+        const [lat, lon] = rec.GeoCoordinates.Google.split(" ").map(parseFloat);
+
+        // Einträge ohne gültige Koordinaten ("None None") überspringen
+        if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+
+        const key = rec.GeoCoordinates.Google;
+
+        if (stations.has(key)) {
+            stations.get(key).points++;
+        } else {
+            const nameObj = rec.ChargingStationNames.find((n) => n.lang === "de")
+                || rec.ChargingStationNames[0];
+
+            stations.set(key, {
+                name: nameObj ? nameObj.value : "Ladestation",
+                address: `${rec.Address.Street}, ${rec.Address.PostalCode} ${rec.Address.City}`,
+                plz: String(rec.Address.PostalCode).trim(),
+                lat,
+                lon,
+                points: 1,
+            });
+        }
+    }
+
+    stationsCache = [...stations.values()];
+    return stationsCache;
+}
+
+// Die 5 nächsten Stationen zu einem Punkt anzeigen (gemeinsam für beide Suchen)
+function renderNearest(stations, lat, lon, hint = "") {
+    const nearest = stations
+        .map((s) => ({ ...s, km: distanceKm(lat, lon, s.lat, s.lon) }))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 5);
+
+    stationsOutput.innerHTML = `
+        ${hint}
+        <ul class="list-group">
+            ${nearest.map((s) => `
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <strong>${s.name}</strong>
+                        <span class="badge text-bg-secondary">${s.km.toFixed(1)} km</span>
+                    </div>
+                    <small class="text-secondary">${s.address} · ${s.points} Ladepunkt(e)</small>
+                </li>`).join("")}
+        </ul>`;
+}
+
+const spinnerHtml = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+
+// Suche ab festem Ort (Winterthur)
 async function loadStations() {
-    stationsOutput.innerHTML = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+    stationsOutput.innerHTML = spinnerHtml;
 
     try {
-        const response = await fetch(STATIONS_URL);
-
-        if (!response.ok) {
-            throw new Error("HTTP-Fehler: " + response.status);
-        }
-
-        const data = await response.json();
-        const records = data.EVSEData[0].EVSEDataRecord;
-
-        // Mehrere Ladepunkte am gleichen Standort zu einer Station zusammenfassen
-        const stations = new Map();
-
-        for (const rec of records) {
-            // Koordinaten stehen als Text: "47.498072 7.558353"
-            const [lat, lon] = rec.GeoCoordinates.Google.split(" ").map(parseFloat);
-
-            // Einträge ohne gültige Koordinaten ("None None") überspringen
-            if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
-
-            const key = rec.GeoCoordinates.Google;
-
-            if (stations.has(key)) {
-                stations.get(key).points++;
-            } else {
-                const nameObj = rec.ChargingStationNames.find((n) => n.lang === "de")
-                    || rec.ChargingStationNames[0];
-
-                stations.set(key, {
-                    name: nameObj ? nameObj.value : "Ladestation",
-                    address: `${rec.Address.Street}, ${rec.Address.PostalCode} ${rec.Address.City}`,
-                    km: distanceKm(WINT_LAT, WINT_LON, lat, lon),
-                    points: 1,
-                });
-            }
-        }
-
-        // Nach Entfernung sortieren und die 5 nächsten nehmen
-        const nearest = [...stations.values()]
-            .sort((a, b) => a.km - b.km)
-            .slice(0, 5);
-
-        stationsOutput.innerHTML = `
-            <ul class="list-group">
-                ${nearest.map((s) => `
-                    <li class="list-group-item">
-                        <div class="d-flex justify-content-between">
-                            <strong>${s.name}</strong>
-                            <span class="badge text-bg-secondary">${s.km.toFixed(1)} km</span>
-                        </div>
-                        <small class="text-secondary">${s.address} · ${s.points} Ladepunkt(e)</small>
-                    </li>`).join("")}
-            </ul>`;
+        const stations = await fetchStations();
+        renderNearest(stations, WINT_LAT, WINT_LON);
     } catch (error) {
         stationsOutput.innerHTML = '<div class="alert alert-danger">Die Ladestationen konnten nicht geladen werden.</div>';
         console.error(error);
@@ -256,6 +278,68 @@ async function loadStations() {
 }
 
 stationsBtn.addEventListener("click", loadStations);
+
+// ---------- Suche nach PLZ ----------
+const plzInput = document.getElementById("stations-plz");
+const plzBtn = document.getElementById("stations-plz-btn");
+
+// Koordinaten (WGS84) einer PLZ über die swisstopo-Suche ermitteln
+// Liefert { lat, lon } oder null, wenn die PLZ nicht existiert
+async function geocodePlz(plz) {
+    const url =
+        "https://api3.geo.admin.ch/rest/services/api/SearchServer" +
+        `?searchText=${plz}&type=locations&origins=zipcode&sr=4326&limit=1`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("HTTP-Fehler: " + response.status);
+    }
+
+    const data = await response.json();   // { results: [{ attrs: { lat, lon, label, ... } }] }
+
+    if (!data.results || data.results.length === 0) return null;
+
+    const { lat, lon } = data.results[0].attrs;
+    return { lat, lon };
+}
+
+async function searchStationsByPlz() {
+    const plz = plzInput.value.trim();
+
+    // Eingabe prüfen: Schweizer PLZ sind 4-stellig
+    if (!/^\d{4}$/.test(plz)) {
+        stationsOutput.innerHTML = '<div class="alert alert-warning">Bitte eine 4-stellige PLZ eingeben.</div>';
+        return;
+    }
+
+    stationsOutput.innerHTML = spinnerHtml;
+
+    try {
+        // Koordinaten der PLZ bei swisstopo abfragen und Ladestationen parallel laden
+        const [place, stations] = await Promise.all([
+            geocodePlz(plz),
+            fetchStations(),
+        ]);
+
+        if (!place) {
+            stationsOutput.innerHTML = `<div class="alert alert-warning">Die PLZ ${plz} wurde nicht gefunden.</div>`;
+            return;
+        }
+
+        renderNearest(stations, place.lat, place.lon, `<p class="small text-secondary mb-2">Nächste Ladestationen ab PLZ ${plz}</p>`);
+    } catch (error) {
+        stationsOutput.innerHTML = '<div class="alert alert-danger">Die Ladestationen konnten nicht geladen werden.</div>';
+        console.error(error);
+    }
+}
+
+plzBtn.addEventListener("click", searchStationsByPlz);
+
+// Mit Enter im Eingabefeld suchen
+plzInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") searchStationsByPlz();
+});
 
 // ---------- Karte ----------
 // Die Konstanten WINT_LAT und WINT_LON sind schon im Block "Stromtankstellen" definiert
