@@ -172,13 +172,9 @@ async function loadWeather() {
 weatherBtn.addEventListener("click", loadWeather);
 
 // ---------- Stromtankstellen ----------
-const WINT_LAT = 47.4988;  // Winterthur (hardcoded)
-const WINT_LON = 8.7237;
-
 const STATIONS_URL =
     "https://data.geo.admin.ch/ch.bfe.ladestellen-elektromobilitaet/data/ch.bfe.ladestellen-elektromobilitaet.json";
 
-const stationsBtn = document.getElementById("stations-btn");
 const stationsOutput = document.getElementById("stations-output");
 
 // Entfernung zwischen zwei Koordinaten in km (Haversine-Formel)
@@ -241,18 +237,22 @@ async function fetchStations() {
     return stationsCache;
 }
 
-// Die 5 nächsten Stationen zu einem Punkt anzeigen (gemeinsam für beide Suchen)
+// Die 5 nächsten Stationen zu einem Punkt anzeigen 
+let shownStations = [];   // die aktuell angezeigten Stationen (für den Klick auf die Karte)
+
 function renderNearest(stations, lat, lon, hint = "") {
-    const nearest = stations
+    shownStations = stations
         .map((s) => ({ ...s, km: distanceKm(lat, lon, s.lat, s.lon) }))
         .sort((a, b) => a.km - b.km)
         .slice(0, 5);
 
     stationsOutput.innerHTML = `
         ${hint}
+        <p class="small text-secondary mb-2">Klicke auf eine Station, um sie auf der Karte zu zeigen.</p>
         <ul class="list-group">
-            ${nearest.map((s) => `
-                <li class="list-group-item">
+            ${shownStations.map((s, i) => `
+                <li class="list-group-item list-group-item-action" data-index="${i}"
+                    role="button" tabindex="0" style="cursor: pointer;">
                     <div class="d-flex justify-content-between">
                         <strong>${s.name}</strong>
                         <span class="badge text-bg-secondary">${s.km.toFixed(1)} km</span>
@@ -262,22 +262,32 @@ function renderNearest(stations, lat, lon, hint = "") {
         </ul>`;
 }
 
-const spinnerHtml = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
+// Klick (oder Enter/Leertaste) auf eine Station: Standort auf der Karte anzeigen
+function showStationOnMap(event) {
+    const item = event.target.closest("li[data-index]");
+    if (!item) return;
 
-// Suche ab festem Ort (Winterthur)
-async function loadStations() {
-    stationsOutput.innerHTML = spinnerHtml;
+    const s = shownStations[Number(item.dataset.index)];
 
-    try {
-        const stations = await fetchStations();
-        renderNearest(stations, WINT_LAT, WINT_LON);
-    } catch (error) {
-        stationsOutput.innerHTML = '<div class="alert alert-danger">Die Ladestationen konnten nicht geladen werden.</div>';
-        console.error(error);
-    }
+    // Popup als DOM-Element bauen, damit Namen nicht als HTML gedeutet werden
+    const popup = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = s.name;
+    popup.append(title, document.createElement("br"), s.address);
+
+    showOnMap(s.lat, s.lon, popup, STATION_ZOOM);
 }
 
-stationsBtn.addEventListener("click", loadStations);
+// Ein einziger Listener am Container reicht, auch wenn die Liste neu gerendert wird
+stationsOutput.addEventListener("click", showStationOnMap);
+stationsOutput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();   // Leertaste soll nicht scrollen
+        showStationOnMap(event);
+    }
+});
+
+const spinnerHtml = '<div class="text-center"><div class="spinner-border" role="status"></div></div>';
 
 // ---------- Suche nach PLZ ----------
 const plzInput = document.getElementById("stations-plz");
@@ -347,7 +357,8 @@ plzInput.addEventListener("keydown", (event) => {
 });
 
 // ---------- Karte ----------
-const MAP_ZOOM = 14;
+const MAP_ZOOM = 14;       // Zoom bei der Ortssuche
+const STATION_ZOOM = 16;   // Zoom bei einer Ladestation (näher)
 
 const mapInput = document.getElementById("map-input");
 const mapBtn = document.getElementById("map-btn");
@@ -355,6 +366,40 @@ const mapMessage = document.getElementById("map-message");
 const mapDiv = document.getElementById("map");
 let map = null;          // wird bei der ersten erfolgreichen Suche erstellt
 let mapMarker = null;    // aktueller Marker, wird bei jeder Suche ersetzt
+
+// Karte anzeigen, auf einen Punkt zentrieren und dort einen Marker setzen
+// popupContent: Text oder DOM-Element, das beim Klick auf den Marker erscheint
+function showOnMap(lat, lon, popupContent, zoom = MAP_ZOOM) {
+    mapMessage.innerHTML = "";
+
+    // Karte sichtbar machen (Leaflet braucht dafür einen sichtbaren Container)
+    mapDiv.classList.remove("d-none");
+
+    if (map === null) {
+        map = L.map("map");
+
+        // Kartenkacheln von swisstopo (Geoportal des Bundes)
+        L.tileLayer(
+            "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
+            {
+                maxZoom: 18,
+                attribution: '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
+            }
+        ).addTo(map);
+    } else {
+        // Karte wurde gerade eingeblendet: Grösse neu berechnen
+        map.invalidateSize();
+    }
+
+    // Zentrieren und Marker setzen (der alte Marker wird entfernt)
+    map.setView([lat, lon], zoom);
+
+    if (mapMarker) mapMarker.remove();
+    mapMarker = L.marker([lat, lon]).addTo(map).bindPopup(popupContent);
+
+    // Karte ins Sichtfeld scrollen (wichtig auf kleinen Bildschirmen)
+    mapDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
 async function searchPlace() {
     const query = mapInput.value.trim();
@@ -377,32 +422,7 @@ async function searchPlace() {
             return;
         }
 
-        mapMessage.innerHTML = "";
-
-        // Karte sichtbar machen (Leaflet braucht dafür einen sichtbaren Container)
-        mapDiv.classList.remove("d-none");
-
-        if (map === null) {
-            map = L.map("map");
-
-            // Kartenkacheln von swisstopo (Geoportal des Bundes)
-            L.tileLayer(
-                "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg",
-                {
-                    maxZoom: 18,
-                    attribution: '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>',
-                }
-            ).addTo(map);
-        } else {
-            // Karte war versteckt oder wurde gerade eingeblendet: Grösse neu berechnen
-            map.invalidateSize();
-        }
-
-        // Auf den gefundenen Ort zentrieren und Marker setzen (alter Marker wird entfernt)
-        map.setView([place.lat, place.lon], MAP_ZOOM);
-
-        if (mapMarker) mapMarker.remove();
-        mapMarker = L.marker([place.lat, place.lon]).addTo(map).bindPopup(place.label || query);
+        showOnMap(place.lat, place.lon, place.label || query);
     } catch (error) {
         mapMessage.innerHTML = '<div class="alert alert-danger">Die Karte konnte nicht geladen werden.</div>';
         console.error(error);
