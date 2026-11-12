@@ -1,3 +1,7 @@
+/* Google Font laden (passend zu "Poppins" unten).
+   @import muss ganz am Anfang der Datei stehen, sonst wird es ignoriert */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap");
+
 /* ========== 1. Eigene Farben und Schrift an einem Ort ========== */
 :root {
     /* Hier änderst du die Farben, der Rest passt sich an */
@@ -15,9 +19,6 @@
     --bs-body-color: var(--text-color);
     --bs-body-bg: var(--page-bg);
 }
-
-/* Optional: Google Font laden (passend zu "Poppins" oben) */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap");
 
 
 /* ========== 2. Navigationsleiste ========== */
@@ -70,4 +71,45 @@ header .navbar {
 .navbar .nav-link.active {
     color: var(--nav-text);
     opacity: 1;
+}
+
+
+/* ========== 6. Scroll-Bühne mit grünem Balken ========== */
+body {
+    overflow-x: clip;   /* verhindert seitliches Scrollen wegen 100vw */
+}
+
+.features-stage {
+    display: flex;
+    flex-direction: column;
+    height: 500vh;                    /* Länge der Scrollstrecke */
+    width: 100vw;                     /* volle Breite, auch ausserhalb des Containers */
+    margin-left: calc(50% - 50vw);
+}
+
+/* Der Bereich über dem Balken: bleibt beim Scrollen oben stehen */
+.stage-panels {
+    position: sticky;
+    top: var(--header-h, 4.5rem);     /* direkt unter der Navigation (Wert setzt app.js) */
+    z-index: 1;
+    display: grid;                    /* alle Paare liegen in derselben Zelle übereinander */
+    align-content: start;
+    height: calc(75vh - var(--header-h, 4.5rem));   /* feste Höhe: kein eigener Scrollbalken */
+    padding-block: 1rem;
+}
+
+.stage-panel {
+    grid-area: 1 / 1;
+    visibility: hidden;               /* GSAP blendet sie beim Scrollen ein */
+    opacity: 0;
+}
+
+/* Der grüne Balken: unteres Viertel, bleibt unten stehen */
+.stage-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    height: 15vh;
+    margin-top: auto;
+    background-color: var(--main-color);
 }

@@ -472,6 +472,56 @@ makeToggle(weatherBtn, weatherOutput, loadWeather, () => {
     weatherOutput.innerHTML = "";
 });
 
+// ---------- Höhe der Navigation (bleibt beim Scrollen oben sichtbar) ----------
+const header = document.querySelector("header");
+
+function updateHeaderHeight() {
+    document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+}
+updateHeaderHeight();
+window.addEventListener("resize", updateHeaderHeight);
+
+
+// ---------- Scroll-Bühne: Karten-Paare ein- und ausblenden ----------
+gsap.registerPlugin(ScrollTrigger);
+
+let stageReady = false;
+
+function initFeatureStage() {
+    if (stageReady) return;   // nur einmal aufbauen
+    stageReady = true;
+
+    const stage = document.querySelector(".features-stage");
+    const panels = gsap.utils.toArray(".stage-panel");
+
+    // Eine einzige Timeline, die an die Scrollposition gekoppelt ist
+    const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+            trigger: stage,
+            start: () => "top " + header.offsetHeight,   // Bühne klebt direkt unter der Navigation
+            end: "bottom bottom",
+            scrub: true
+        }
+    });
+
+    panels.forEach((panel, i) => {
+        const isLast = i === panels.length - 1;
+
+        // 1) einblenden
+        tl.fromTo(panel, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 1 });
+
+        // 2) stehen bleiben (hier kann man auf die Buttons klicken)
+        tl.to({}, { duration: 3 });
+
+        // 3) ausblenden (das letzte Paar, die Karte, bleibt bis zum Ende stehen)
+        if (!isLast) {
+            tl.to(panel, { autoAlpha: 0, y: -60, duration: 1 });
+        }
+    });
+}
+
+
 // ---------- Navigation ----------
 const views = document.querySelectorAll("main > section");
 const navLinks = document.querySelectorAll("[data-view]");
@@ -489,6 +539,10 @@ function showView(name) {
     if (name === "features") {
         if (map) map.invalidateSize();
         if (weatherChart) weatherChart.reflow();
+
+        window.scrollTo(0, 0);      // immer oben starten
+        initFeatureStage();
+        ScrollTrigger.refresh();
     }
 }
 
