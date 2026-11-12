@@ -498,3 +498,98 @@ navLinks.forEach((link) => {
         showView(link.dataset.view);
     });
 });
+
+// ---------- To-Do-Liste ----------
+const TODO_KEY = "todos";
+const todoForm = document.getElementById("todo-form");
+const todoInput = document.getElementById("todo-input");
+const todoList = document.getElementById("todo-list");
+let todos = [];   // { id, text, done }
+
+function saveTodos() {
+    localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+}
+
+function renderTodos() {
+    todoList.innerHTML = "";
+
+    for (const t of todos) {
+        const li = document.createElement("li");
+        li.className = "list-group-item d-flex align-items-center gap-2";
+        li.dataset.id = t.id;   // wichtig für spätere GSAP-Animationen
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "form-check-input mt-0";
+        check.checked = t.done;
+        check.setAttribute("aria-label", "Erledigt");
+
+        const text = document.createElement("span");
+        text.className = "flex-grow-1" + (t.done ? " text-decoration-line-through text-secondary" : "");
+        text.textContent = t.text;   // textContent: Eingaben werden nicht als HTML gedeutet
+
+        const del = document.createElement("button");
+        del.className = "btn btn-sm btn-outline-danger";
+        del.dataset.action = "delete";
+        del.setAttribute("aria-label", "Löschen");
+        del.textContent = "✕";
+
+        li.append(check, text, del);
+        todoList.append(li);
+    }
+}
+
+async function initTodos() {
+    const saved = localStorage.getItem(TODO_KEY);
+
+    if (saved) {
+        todos = JSON.parse(saved);
+    } else {
+        // Erster Start: Beispielaufgaben von der API holen
+        try {
+            const response = await fetch("https://dummyjson.com/todos?limit=5");
+            if (!response.ok) throw new Error("HTTP-Fehler: " + response.status);
+            const data = await response.json();   // { todos: [{ id, todo, completed }] }
+            todos = data.todos.map((t) => ({ id: t.id, text: t.todo, done: t.completed }));
+            saveTodos();
+        } catch (error) {
+            console.error(error);   // ohne API einfach mit leerer Liste starten
+        }
+    }
+    renderTodos();
+}
+
+todoForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = todoInput.value.trim();
+    if (text === "") return;
+
+    const todo = { id: Date.now(), text, done: false };
+    todos.push(todo);
+    saveTodos();
+    renderTodos();
+    todoInput.value = "";
+
+    // GSAP später, z. B.:
+    // gsap.from(`[data-id="${todo.id}"]`, { opacity: 0, y: -20, duration: 0.4 });
+});
+
+todoList.addEventListener("click", (event) => {
+    const li = event.target.closest("li[data-id]");
+    if (!li) return;
+    const id = Number(li.dataset.id);
+
+    if (event.target.dataset.action === "delete") {
+        // GSAP später: gsap.to(li, { opacity: 0, x: 50, duration: 0.3, onComplete: ... })
+        todos = todos.filter((t) => t.id !== id);
+    } else if (event.target.type === "checkbox") {
+        const todo = todos.find((t) => t.id === id);
+        todo.done = event.target.checked;
+    } else {
+        return;
+    }
+    saveTodos();
+    renderTodos();
+});
+
+initTodos();
