@@ -18,6 +18,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#features" data-view="features">Features</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#bewerbung" data-view="bewerbung">Bewerbung</a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -164,6 +167,141 @@
 
             </div>
 
+        </section>
+
+        <!-- Bewerbung -->
+        <section id="view-bewerbung" class="d-none">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-8">
+
+                    <h2 class="mb-1">Bewerbung als Praktikant/in</h2>
+
+                    <!-- onsubmit: verhindert das Neuladen der Seite (z. B. mit Enter), es wird noch nichts gesendet -->
+                    <form id="bewerbung-form" class="card shadow-sm" onsubmit="event.preventDefault()">
+                        <div class="card-body p-4">
+
+                            <!-- 1) Persönliche Angaben -->
+                            <fieldset class="form-section">
+                                <legend>Persönliche Angaben</legend>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="bw-geschlecht" class="form-label">Geschlecht <span class="text-danger"></span></label>
+                                        <select id="bw-geschlecht" class="form-select" required>
+                                            <option value="m">Weiblich</option>
+                                            <option value="w">Männlich</option>
+                                            <option value="d">Divers</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-vorname" class="form-label">Vorname <span class="text-danger"></span></label>
+                                        <input id="bw-vorname" type="text" class="form-control" maxlength="50"
+                                               autocomplete="given-name" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-name" class="form-label">Name <span class="text-danger"></span></label>
+                                        <input id="bw-name" type="text" class="form-control" maxlength="50"
+                                               autocomplete="family-name" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-geburtsdatum" class="form-label">Geburtsdatum <span class="text-danger"></span></label>
+                                        <input id="bw-geburtsdatum" type="date" class="form-control"
+                                               autocomplete="bday" required>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- 2) Adresse -->
+                            <fieldset class="form-section">
+                                <legend>Adresse</legend>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="bw-strasse" class="form-label">Strasse und Nr. <span class="text-danger"></span></label>
+                                        <input id="bw-strasse" type="text" class="form-control" maxlength="80"
+                                               placeholder="z. B. Musterstrasse 12" autocomplete="street-address" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-ort" class="form-label">PLZ und Ort <span class="text-danger"></span></label>
+                                        <input id="bw-ort" type="text" class="form-control" maxlength="60"
+                                               placeholder="z. B. 8400 Winterthur" required>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- 3) Kontakt -->
+                            <fieldset class="form-section">
+                                <legend>Kontakt</legend>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="bw-email" class="form-label">E-Mail <span class="text-danger"></span></label>
+                                        <input id="bw-email" type="email" class="form-control" maxlength="100"
+                                               placeholder="name@beispiel.ch" autocomplete="email" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-handy" class="form-label">Handy-Nummer <span class="text-danger"></span></label>
+                                        <input id="bw-handy" type="tel" class="form-control" maxlength="20"
+                                               placeholder="079 123 45 67" autocomplete="tel" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-kontakt" class="form-label">Bevorzugte Kontaktaufnahme <span class="text-danger"></span></label>
+                                        <select id="bw-kontakt" class="form-select" required>
+                                            <option value="email">E-Mail</option>
+                                            <option value="telefon">Telefon</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- 4) Bewerbungsunterlagen -->
+                            <fieldset class="form-section">
+                                <legend>Bewerbungsunterlagen</legend>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="bw-motivation" class="form-label">Motivationsschreiben <span class="text-danger"></span></label>
+                                        <textarea id="bw-motivation" class="form-control" rows="8" maxlength="3000"
+                                                  placeholder="Warum möchtest du bei uns ein Praktikum machen?" required></textarea>
+                                        <div class="form-text">Maximal 3000 Zeichen.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-cv" class="form-label">Lebenslauf (PDF) <span class="text-danger"></span></label>
+                                        <input id="bw-cv" type="file" class="form-control" accept="application/pdf,.pdf" required>
+                                        <div class="form-text">Nur PDF-Dateien.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="bw-portfolio" class="form-label">Link zu Portfolio</label>
+                                        <input id="bw-portfolio" type="url" class="form-control" maxlength="200"
+                                               placeholder="https://www.mein-portfolio.ch">
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- 5) Datenschutz -->
+                            <fieldset class="form-section">
+                                <legend>Datenschutz</legend>
+                                <div class="form-check">
+                                    <input id="bw-datenschutz" class="form-check-input" type="checkbox" required>
+                                    <label for="bw-datenschutz" class="form-check-label">
+                                        Ich akzeptiere die
+                                        <a href="https://www.edoeb.admin.ch/de/datenschutz" target="_blank" rel="noopener">Datenschutzbestimmungen</a>. <span class="text-danger"></span>
+                                    </label>
+                                </div>
+                            </fieldset>
+
+                            <div class="text-end">
+                                <button id="bewerbung-btn" type="button" class="btn btn-secondary d-inline-flex align-items-center gap-2">
+                                    <!-- Mail-Icon (Bootstrap Icons "envelope" als Inline-SVG) -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                         viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
+                                    </svg>
+                                    Bewerbung senden
+                                </button>
+                            </div>
+
+                        </div>
+                    </form>
+
+                </div>
+            </div>
         </section>
 
     </main>
