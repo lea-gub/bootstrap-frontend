@@ -647,3 +647,44 @@ todoList.addEventListener("click", (event) => {
 });
 
 initTodos();
+
+// ---------- Bewerbungsformular: Senden mit fetch ----------
+// Der Browser prüft die Felder (required, pattern usw.) bevor das submit-Ereignis ausgelöst wird.
+// Hier kommen also nur gültige Formulare an.
+const bewerbungForm = document.getElementById("bewerbung-form");
+const bewerbungBtn = document.getElementById("bewerbung-btn");
+const bewerbungMessage = document.getElementById("bewerbung-message");
+
+bewerbungForm.addEventListener("submit", async (event) => {
+    event.preventDefault();   // Seite nicht verlassen, die Antwort zeigen wir selbst an
+
+    // Doppelklicks verhindern und Ladezustand zeigen
+    bewerbungBtn.disabled = true;
+    bewerbungMessage.innerHTML = spinnerHtml;
+
+    try {
+        // FormData enthält alle Felder inkl. PDF (multipart/form-data wird automatisch gesetzt)
+        const response = await fetch(bewerbungForm.action, {
+            method: "POST",
+            body: new FormData(bewerbungForm)
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP-Fehler: " + response.status);
+        }
+
+        bewerbungMessage.innerHTML =
+            '<div class="alert alert-success" role="alert">' +
+            '<strong>Vielen Dank!</strong> Deine Bewerbung ist bei uns eingegangen.</div>';
+        bewerbungForm.reset();   // Felder leeren
+    } catch (error) {
+        bewerbungMessage.innerHTML =
+            '<div class="alert alert-danger" role="alert">' +
+            'Deine Bewerbung konnte nicht gesendet werden. Bitte versuche es später noch einmal.</div>';
+        console.error(error);
+    } finally {
+        bewerbungBtn.disabled = false;
+        // Meldung ins Sichtfeld scrollen (wichtig auf kleinen Bildschirmen)
+        bewerbungMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+});
