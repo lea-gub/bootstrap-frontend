@@ -10,31 +10,22 @@
 </head>
 <body>
 
-    <header class="sticky-top">
-        <nav class="navbar navbar-expand bg-secondary-subtle">
-            <div class="container-fluid">
-                <a class="navbar-brand mb-0 h1" href="#start" data-view="start">Starterbar</a>
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#features" data-view="features">Features</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#bewerbung" data-view="bewerbung">Bewerbung</a>
-                    </li>
-                </ul>
-            </div>
+    <header class="side">
+        <a class="brand" href="#start" data-view="start">Starterbar</a>
+        <nav aria-label="Hauptnavigation">
+            <a class="nav-link" href="#features" data-view="features">Features</a>
+            <a class="nav-link" href="#bewerbung" data-view="bewerbung">Bewerbung</a>
         </nav>
     </header>
 
-    <main class="container py-4">
+    <main>
 
         <!-- Startseite To-Do -->
         <section id="view-start">
-            <h2 class="mb-3">Meine To-Do-Liste</h2>
+            <h1 class="page-title">Meine To-Do-Liste</h1>
 
-            <form id="todo-form" class="input-group mb-3">
-                <input id="todo-input" type="text" class="form-control"
-                    placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required>
+            <form id="todo-form" class="todo-add">
+                <input id="todo-input" type="text" class="form-control" placeholder="Neue Aufgabe …" aria-label="Neue Aufgabe" required>
                 <button class="btn btn-secondary" type="submit">Hinzufügen</button>
             </form>
 
@@ -43,304 +34,188 @@
 
         <!-- Features -->
         <section id="view-features" class="d-none">
+            <h1 class="page-title">Features</h1>
 
-            <div class="features-stage">
+            <div class="tiles">
+                <div class="tile-col">
 
-                <div class="stage-panels container">
+                    <article class="tile">
+                        <h2>Wetter </h2>
+                        <p>Temperatur und Niederschlag für die nächsten 5 Tage.</p>
+                        <div id="weather-output"></div>
+                        <button id="weather-btn" class="btn btn-secondary">Abrufen</button>
+                    </article>
 
-                    <!-- Paar 1: Katzenbild + Bitcoin -->
-                    <div class="stage-panel row row-cols-1 row-cols-md-2 g-4 align-items-start">
-
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">Katzenbild</h5>
-                                    <p class="card-text">Zeigt ein zufälliges Katzenbild an.</p>
-
-                                    <!-- Hier wird das Bild eingefügt -->
-                                    <div id="cat-output" class="mb-3"></div>
-
-                                    <button id="cat-btn" class="btn btn-secondary mt-auto align-self-center">Anzeigen</button>
-                                </div>
-                            </div>
+                    <article class="tile">
+                        <h2>Karte</h2>
+                        <p>Kartenausschnitt zentriert auf einen Ort deiner Wahl.</p>
+                        <div class="input-group">
+                            <input id="map-input" type="text" class="form-control" placeholder="Ort, z. B. Bern" aria-label="Ort">
+                            <button id="map-btn" class="btn btn-secondary" type="button">Suchen</button>
                         </div>
+                        <div id="map-message" class="mt-3"></div>
+                        <!-- Höhe der Karte steht in styles.css -->
+                        <div id="map" class="rounded d-none"></div>
+                    </article>
 
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">Bitcoin-Preis</h5>
-                                    <p class="card-text">Aktueller Preis in USD und CHF.</p>
-
-                                    <!-- Hier wird der Preis eingefügt -->
-                                    <div id="btc-output" class="mb-3"></div>
-
-                                    <button id="btc-btn" class="btn btn-secondary mt-auto align-self-center">Berechnen</button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Paar 2: Wetter + Stromtankstellen -->
-                    <div class="stage-panel row row-cols-1 row-cols-md-2 g-4 align-items-start">
-
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">⛅ Wetter (fixer Ort)</h5>
-                                    <p class="card-text">Temperatur und Niederschlag für die nächsten 5 Tage.</p>
-
-                                    <!-- Hier wird der Chart eingefügt -->
-                                    <div id="weather-output" class="mb-3"></div>
-
-                                    <button id="weather-btn" class="btn btn-secondary mt-auto align-self-center">Abrufen</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">Stromtankstellen</h5>
-                                    <p class="card-text">Die 5 nächstgelegenen Ladestationen ab einer PLZ deiner Wahl.</p>
-
-                                    <!-- Suche nach PLZ -->
-                                    <div class="input-group mb-3">
-                                        <input id="stations-plz" type="text" class="form-control" placeholder="PLZ, z. B. 8400"
-                                               inputmode="numeric" maxlength="4" aria-label="Postleitzahl">
-                                        <button id="stations-plz-btn" class="btn btn-secondary" type="button">Suchen</button>
-                                    </div>
-
-                                    <!-- Hier wird die Liste eingefügt -->
-                                    <div id="stations-output" class="mb-3 text-start"></div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Paar 3: Karte + Lieblingstier -->
-                    <div class="stage-panel row row-cols-1 row-cols-md-2 g-4 align-items-start">
-
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">Karte</h5>
-                                    <p class="card-text">Kartenausschnitt zentriert auf einen Ort deiner Wahl.</p>
-
-                                    <!-- Suche nach Ort -->
-                                    <div class="input-group mb-3">
-                                        <input id="map-input" type="text" class="form-control" placeholder="Ort, z. B. Bern"
-                                               aria-label="Ort">
-                                        <button id="map-btn" class="btn btn-secondary" type="button">Suchen</button>
-                                    </div>
-
-                                    <!-- Hier erscheinen Hinweise (Ladeanzeige, Fehler) -->
-                                    <div id="map-message"></div>
-
-                                    <!-- Hier wird die Karte eingefügt (Höhe ist zwingend nötig) -->
-                                    <div id="map" class="mb-3 rounded d-none" style="height: 300px;"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col">
-                            <div class="card text-center">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">Lieblingstier</h5>
-                                    <p class="card-text">Suche bei Google nach meinem Lieblingstier.</p>
-
-                                    <!-- Normaler Link im Button-Look: öffnet die Google-Suche (GET-Anfrage) in einem neuen Tab -->
-                                    <a href="https://www.google.com/search?q=pinguine" target="_blank" rel="noopener"
-                                       class="btn btn-secondary mt-auto align-self-center">Pinguine suchen</a>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
+                    <article class="tile">
+                        <h2>Katzenbild</h2>
+                        <p>Zeigt ein zufälliges Katzenbild an.</p>
+                        <div id="cat-output"></div>
+                        <button id="cat-btn" class="btn btn-secondary">Anzeigen</button>
+                    </article>
 
                 </div>
+                <div class="tile-col">
 
-                <!-- Grüner Balken -->
-                <div class="stage-bar"></div>
+                    <article class="tile tile-ink">
+                        <h2>Bitcoin-Preis</h2>
+                        <p>Aktueller Preis in USD und CHF.</p>
+                        <div id="btc-output"></div>
+                        <button id="btc-btn" class="btn btn-secondary">Berechnen</button>
+                    </article>
 
+                    <article class="tile">
+                        <h2>Stromtankstellen</h2>
+                        <p>Die 5 nächstgelegenen Ladestationen ab einer PLZ deiner Wahl.</p>
+                        <div class="input-group mb-3">
+                            <input id="stations-plz" type="text" class="form-control" placeholder="PLZ, z. B. 8400" inputmode="numeric" maxlength="4" aria-label="Postleitzahl">
+                            <button id="stations-plz-btn" class="btn btn-secondary" type="button">Suchen</button>
+                        </div>
+                        <div id="stations-output"></div>
+                    </article>
+
+                    <article class="tile tile-ink">
+                        <h2>Lieblingstier</h2>
+                        <p>Suche bei Google nach meinem Lieblingstier.</p>
+                        <a href="https://www.google.com/search?q=pinguine" target="_blank" rel="noopener" class="btn btn-secondary">Pinguine suchen</a>
+                    </article>
+
+                </div>
             </div>
-
         </section>
 
         <!-- Bewerbung -->
         <section id="view-bewerbung" class="d-none">
-            <div class="row justify-content-center">
-                <div class="col-lg-8 col-xl-6">
+            <h1 class="page-title">Bewerbung als Praktikant/in</h1>
 
-                    <h2 class="mb-4">Bewerbung als Praktikant/in</h2>
+            <!-- Rückmeldung nach dem Senden -->
+            <div id="bewerbung-message" role="status" aria-live="polite"></div>
 
-                    <!-- Hier erscheint die Rückmeldung nach dem Senden (Erfolg oder Fehler) -->
-                    <div id="bewerbung-message" role="status" aria-live="polite"></div>
+            <form id="bewerbung-form" action="https://webhook.site/5a2a6eba-ce48-4b4b-9ee3-4ec1462477de" method="post" enctype="multipart/form-data">
 
-                    <!-- Browser-Validierung: pattern, minlength, min/max usw. direkt in den Feldern.
-                         Senden: POST (multipart/form-data wegen PDF-Upload) an den Webhook -->
-                    <form id="bewerbung-form" class="card shadow-sm" action="https://webhook.site/5a2a6eba-ce48-4b4b-9ee3-4ec1462477de" method="post" enctype="multipart/form-data">
-                        <div class="card-body p-4">
-
-                            <!-- 1) Persönliche Angaben -->
-                            <fieldset class="form-section">
-                                <legend>Persönliche Angaben</legend>
-                                <div class="row g-3">
-                                    <div class="col-12">
-                                        <label for="bw-geschlecht" class="form-label">Geschlecht</label>
-                                        <select id="bw-geschlecht" name="geschlecht" class="form-select">
-                                            <option value="" selected disabled>Bitte wählen …</option>
-                                            <option value="m">Männlich</option>
-                                            <option value="w">Weiblich</option>
-                                            <option value="d">Divers</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-vorname" class="form-label">Vorname</label>
-                                        <input id="bw-vorname" name="vorname" type="text" class="form-control" autocomplete="given-name"
-                                               minlength="2" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ' \-]{2,50}"
-                                               title="Nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (2–50 Zeichen)"
-                                               aria-describedby="bw-vorname-fb">
-                                        <div id="bw-vorname-fb" class="invalid-feedback">Bitte einen gültigen Vornamen eingeben (nur Buchstaben, mind. 2 Zeichen).</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-name" class="form-label">Name</label>
-                                        <input id="bw-name" name="name" type="text" class="form-control" autocomplete="family-name"
-                                               minlength="2" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ' \-]{2,50}"
-                                               title="Nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (2–50 Zeichen)"
-                                               aria-describedby="bw-name-fb">
-                                        <div id="bw-name-fb" class="invalid-feedback">Bitte einen gültigen Namen eingeben (nur Buchstaben, mind. 2 Zeichen).</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-geburtsdatum" class="form-label">Geburtsdatum</label>
-                                        <input id="bw-geburtsdatum" name="geburtsdatum" type="date" class="form-control" autocomplete="bday"
-                                               min="1950-01-01" max="2011-11-26"
-                                               aria-describedby="bw-geburtsdatum-fb">
-                                        <div id="bw-geburtsdatum-fb" class="invalid-feedback">Bitte ein gültiges Geburtsdatum angeben (mindestens 15 Jahre alt).</div>
-                                    </div>
-                                </div>
-                            </fieldset>
-
-                            <!-- 2) Adresse -->
-                            <fieldset class="form-section">
-                                <legend>Adresse</legend>
-                                <div class="row g-3">
-                                    <div class="col-12">
-                                        <label for="bw-strasse" class="form-label">Strasse und Nr.</label>
-                                        <input id="bw-strasse" name="strasse_nr" type="text" class="form-control" autocomplete="street-address"
-                                               placeholder="z. B. Musterstrasse 12" maxlength="80"
-                                               pattern=".{2,}\s\d+[A-Za-z]?(-\d+)?"
-                                               title="Strasse mit Hausnummer, z. B. Musterstrasse 12"
-                                               aria-describedby="bw-strasse-fb">
-                                        <div id="bw-strasse-fb" class="invalid-feedback">Bitte Strasse und Hausnummer angeben, z. B. Musterstrasse 12.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-ort" class="form-label">PLZ und Ort</label>
-                                        <input id="bw-ort" name="plz_ort" type="text" class="form-control" autocomplete="off"
-                                               placeholder="z. B. 8400 Winterthur" maxlength="60"
-                                               pattern="[1-9]\d{3} [A-Za-zÀ-ÖØ-öø-ÿ.' \-]+"
-                                               title="4-stellige PLZ, Leerzeichen, Ort, z. B. 8400 Winterthur"
-                                               aria-describedby="bw-ort-fb">
-                                        <div id="bw-ort-fb" class="invalid-feedback">Bitte eine 4-stellige PLZ und den Ort angeben, z. B. 8400 Winterthur.</div>
-                                    </div>
-                                </div>
-                            </fieldset>
-
-                            <!-- 3) Kontakt -->
-                            <fieldset class="form-section">
-                                <legend>Kontakt</legend>
-                                <div class="row g-3">
-                                    <div class="col-12">
-                                        <label for="bw-email" class="form-label">E-Mail</label>
-                                        <input id="bw-email" name="email" type="email" class="form-control" autocomplete="email"
-                                               placeholder="name@beispiel.ch" maxlength="100"
-                                               pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}"
-                                               title="Gültige E-Mail-Adresse, z. B. name@beispiel.ch"
-                                               aria-describedby="bw-email-fb">
-                                        <div id="bw-email-fb" class="invalid-feedback">Bitte eine gültige E-Mail-Adresse eingeben, z. B. name@beispiel.ch.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-handy" class="form-label">Handy-Nummer</label>
-                                        <input id="bw-handy" name="handy" type="tel" class="form-control" autocomplete="tel"
-                                               placeholder="079 123 45 67" maxlength="20" inputmode="tel"
-                                               pattern="(\+41|0041|0)\s?7[5-9]\s?\d{3}\s?\d{2}\s?\d{2}"
-                                               title="Schweizer Handy-Nummer, z. B. 079 123 45 67 oder +41 79 123 45 67"
-                                               aria-describedby="bw-handy-fb">
-                                        <div id="bw-handy-fb" class="invalid-feedback">Bitte eine Schweizer Handy-Nummer eingeben, z. B. 079 123 45 67.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-kontakt" class="form-label">Bevorzugte Art der Kontaktaufnahme</label>
-                                        <select id="bw-kontakt" name="kontaktart" class="form-select">
-                                            <option value="" selected disabled>Bitte wählen …</option>
-                                            <option value="email">E-Mail</option>
-                                            <option value="telefon">Telefon</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </fieldset>
-
-                            <!-- 4) Bewerbungsunterlagen -->
-                            <fieldset class="form-section">
-                                <legend>Bewerbungsunterlagen</legend>
-                                <div class="row g-3">
-                                    <div class="col-12">
-                                        <label for="bw-motivation" class="form-label">Motivationsschreiben</label>
-                                        <textarea id="bw-motivation" name="motivationsschreiben" class="form-control" rows="8"
-                                                  maxlength="3000"
-                                                  placeholder="Warum möchtest du bei uns ein Praktikum machen?"
-                                                  aria-describedby="bw-motivation-help"></textarea>
-                                        <div id="bw-motivation-help" class="form-text">Maximal 3000 Zeichen.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-cv" class="form-label">Lebenslauf (PDF)</label>
-                                        <input id="bw-cv" name="lebenslauf" type="file" class="form-control" accept="application/pdf,.pdf"
-                                               aria-describedby="bw-cv-help">
-                                        <div id="bw-cv-help" class="form-text">Nur PDF-Dateien.</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label for="bw-portfolio" class="form-label">Link zu Portfolio</label>
-                                        <input id="bw-portfolio" name="portfolio" type="url" class="form-control" maxlength="200"
-                                               placeholder="https://www.mein-portfolio.ch"
-                                               pattern="https?://[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\S*"
-                                               title="Vollständige Adresse mit https://, z. B. https://www.mein-portfolio.ch"
-                                               aria-describedby="bw-portfolio-help bw-portfolio-fb">
-                                        <div id="bw-portfolio-help" class="form-text">Optional.</div>
-                                        <div id="bw-portfolio-fb" class="invalid-feedback">Bitte eine gültige Adresse mit https:// eingeben, z. B. https://www.mein-portfolio.ch.</div>
-                                    </div>
-                                </div>
-                            </fieldset>
-
-                            <!-- 5) Datenschutz -->
-                            <fieldset class="form-section">
-                                <legend>Datenschutz</legend>
-                                <div class="form-check">
-                                    <input id="bw-datenschutz" name="datenschutz_akzeptiert" value="ja" class="form-check-input" type="checkbox">
-                                    <label for="bw-datenschutz" class="form-check-label">
-                                        Ich akzeptiere die
-                                        <a href="https://www.edoeb.admin.ch/de/datenschutz" target="_blank" rel="noopener">Datenschutzbestimmungen</a>.
-                                    </label>
-                                </div>
-                            </fieldset>
-
-                            <div class="text-end">
-                                <!-- type="submit": prüft zuerst die Felder und sendet dann das Formular -->
-                                <button id="bewerbung-btn" type="submit" class="btn btn-secondary d-inline-flex align-items-center gap-2">
-                                    <!-- Mail-Icon (Bootstrap Icons "envelope" als Inline-SVG) -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                                         viewBox="0 0 16 16" aria-hidden="true">
-                                        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
-                                    </svg>
-                                    Bewerbung senden
-                                </button>
-                            </div>
-
+                <fieldset class="form-section">
+                    <legend>Persönliche Angaben</legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="bw-geschlecht" class="form-label">Geschlecht</label>
+                            <select id="bw-geschlecht" name="geschlecht" class="form-select">
+                                <option value="" selected disabled>Bitte wählen …</option>
+                                <option value="m">Männlich</option>
+                                <option value="w">Weiblich</option>
+                                <option value="d">Divers</option>
+                            </select>
                         </div>
-                    </form>
+                        <div class="col-md-6">
+                            <label for="bw-vorname" class="form-label">Vorname</label>
+                            <input id="bw-vorname" name="vorname" type="text" class="form-control" autocomplete="given-name" minlength="2" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ' \-]{2,50}" title="Nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (2–50 Zeichen)" aria-describedby="bw-vorname-fb">
+                            <div id="bw-vorname-fb" class="invalid-feedback">Bitte einen gültigen Vornamen eingeben (nur Buchstaben, mind. 2 Zeichen).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bw-name" class="form-label">Name</label>
+                            <input id="bw-name" name="name" type="text" class="form-control" autocomplete="family-name" minlength="2" maxlength="50" pattern="[A-Za-zÀ-ÖØ-öø-ÿ' \-]{2,50}" title="Nur Buchstaben, Leerzeichen, Apostroph und Bindestrich (2–50 Zeichen)" aria-describedby="bw-name-fb">
+                            <div id="bw-name-fb" class="invalid-feedback">Bitte einen gültigen Namen eingeben (nur Buchstaben, mind. 2 Zeichen).</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="bw-geburtsdatum" class="form-label">Geburtsdatum</label>
+                            <input id="bw-geburtsdatum" name="geburtsdatum" type="date" class="form-control" autocomplete="bday" min="1950-01-01" max="2011-11-26" aria-describedby="bw-geburtsdatum-fb">
+                            <div id="bw-geburtsdatum-fb" class="invalid-feedback">Bitte ein gültiges Geburtsdatum angeben (mindestens 15 Jahre alt).</div>
+                        </div>
+                    </div>
+                </fieldset>
 
+                <fieldset class="form-section">
+                    <legend>Adresse</legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="bw-strasse" class="form-label">Strasse und Nr.</label>
+                            <input id="bw-strasse" name="strasse_nr" type="text" class="form-control" autocomplete="street-address" placeholder="z. B. Musterstrasse 12" maxlength="80" pattern=".{2,}\s\d+[A-Za-z]?(-\d+)?" title="Strasse mit Hausnummer, z. B. Musterstrasse 12" aria-describedby="bw-strasse-fb">
+                            <div id="bw-strasse-fb" class="invalid-feedback">Bitte Strasse und Hausnummer angeben, z. B. Musterstrasse 12.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="bw-ort" class="form-label">PLZ und Ort</label>
+                            <input id="bw-ort" name="plz_ort" type="text" class="form-control" autocomplete="off" placeholder="z. B. 8400 Winterthur" maxlength="60" pattern="[1-9]\d{3} [A-Za-zÀ-ÖØ-öø-ÿ.' \-]+" title="4-stellige PLZ, Leerzeichen, Ort, z. B. 8400 Winterthur" aria-describedby="bw-ort-fb">
+                            <div id="bw-ort-fb" class="invalid-feedback">Bitte eine 4-stellige PLZ und den Ort angeben, z. B. 8400 Winterthur.</div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Kontakt</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="bw-email" class="form-label">E-Mail</label>
+                            <input id="bw-email" name="email" type="email" class="form-control" autocomplete="email" placeholder="name@beispiel.ch" maxlength="100" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Gültige E-Mail-Adresse, z. B. name@beispiel.ch" aria-describedby="bw-email-fb">
+                            <div id="bw-email-fb" class="invalid-feedback">Bitte eine gültige E-Mail-Adresse eingeben, z. B. name@beispiel.ch.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bw-handy" class="form-label">Handy-Nummer</label>
+                            <input id="bw-handy" name="handy" type="tel" class="form-control" autocomplete="tel" placeholder="079 123 45 67" maxlength="20" inputmode="tel" pattern="(\+41|0041|0)\s?7[5-9]\s?\d{3}\s?\d{2}\s?\d{2}" title="Schweizer Handy-Nummer, z. B. 079 123 45 67 oder +41 79 123 45 67" aria-describedby="bw-handy-fb">
+                            <div id="bw-handy-fb" class="invalid-feedback">Bitte eine Schweizer Handy-Nummer eingeben, z. B. 079 123 45 67.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="bw-kontakt" class="form-label">Bevorzugte Art der Kontaktaufnahme</label>
+                            <select id="bw-kontakt" name="kontaktart" class="form-select">
+                                <option value="" selected disabled>Bitte wählen …</option>
+                                <option value="email">E-Mail</option>
+                                <option value="telefon">Telefon</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Bewerbungsunterlagen</legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="bw-motivation" class="form-label">Motivationsschreiben</label>
+                            <textarea id="bw-motivation" name="motivationsschreiben" class="form-control" rows="8" maxlength="3000" placeholder="Warum möchtest du bei uns ein Praktikum machen?" aria-describedby="bw-motivation-help"></textarea>
+                            <div id="bw-motivation-help" class="form-text">Maximal 3000 Zeichen.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="bw-cv" class="form-label">Lebenslauf (PDF)</label>
+                            <input id="bw-cv" name="lebenslauf" type="file" class="form-control" accept="application/pdf,.pdf" aria-describedby="bw-cv-help">
+                            <div id="bw-cv-help" class="form-text">Nur PDF-Dateien.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="bw-portfolio" class="form-label">Link zu Portfolio</label>
+                            <input id="bw-portfolio" name="portfolio" type="url" class="form-control" maxlength="200" placeholder="https://www.mein-portfolio.ch" pattern="https?://[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\S*" title="Vollständige Adresse mit https://, z. B. https://www.mein-portfolio.ch" aria-describedby="bw-portfolio-help bw-portfolio-fb">
+                            <div id="bw-portfolio-help" class="form-text">Optional.</div>
+                            <div id="bw-portfolio-fb" class="invalid-feedback">Bitte eine gültige Adresse mit https:// eingeben, z. B. https://www.mein-portfolio.ch.</div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Datenschutz</legend>
+                    <div class="form-check">
+                        <input id="bw-datenschutz" name="datenschutz_akzeptiert" value="ja" class="form-check-input" type="checkbox">
+                        <label for="bw-datenschutz" class="form-check-label">
+                            Ich akzeptiere die
+                            <a href="https://www.edoeb.admin.ch/de/datenschutz" target="_blank" rel="noopener">Datenschutzbestimmungen</a>.
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button id="bewerbung-btn" type="submit" class="btn btn-secondary d-inline-flex align-items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
+                        </svg>
+                        Bewerbung senden
+                    </button>
                 </div>
-            </div>
+            </form>
         </section>
 
     </main>
@@ -351,6 +226,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
     <script src="app.js"></script>
+    <script src="animations.js"></script>
     <!-- Bewerbungsformular: braucht spinnerHtml aus app.js, deshalb danach laden -->
     <script src="bewerbung.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>

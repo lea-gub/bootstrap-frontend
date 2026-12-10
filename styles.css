@@ -1,274 +1,164 @@
-/* Google Font laden (passend zu "Poppins" unten).
-   @import muss ganz am Anfang der Datei stehen, sonst wird es ignoriert */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap");
+/* @import muss ganz am Anfang der Datei stehen */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap");
 
-/* ========== 1. Eigene Farben und Schrift an einem Ort ========== */
+/* ========== 1. Farben und Schrift (Rosa und Buttergelb) ========== */
 :root {
-    /* Hier änderst du die Farben, der Rest passt sich an */
-    --main-color: #1f3d2f;        /* Buttons */
-    --main-color-hover: #0e3020;  /* Buttons beim Darüberfahren */
-    --nav-bg: #0e3020;            /* Navigationsleiste */
-    --nav-text: #ffffff;          /* Schrift in der Navigationsleiste */
-    --text-color: #000000;        /* normaler Text */
-    --heading-color: #1f3d2f;     /* Überschriften */
-    --page-bg: #f4f7f5;           /* Seitenhintergrund */
-    --main-color-rgb: 31, 61, 47; /* wie --main-color, als RGB (für Fokus-Rahmen) */
+    --ink: #3d1428;      /* Text */
+    --rose: #a83e69;     /* dunkleres Rosa: Navigation, dunkle Kacheln */
+    --ice: #fdeaf1;      /* helles Rosa: Seitenhintergrund */
+    --snow: #ffffff;     /* Flächen */
+    --beak: #ffe58a;     /* Buttergelb: Buttons */
+    --beak-dark: #f7d65a;
+    --water: #8c2f55;    /* Links, Fokus */
+    --line: #efc4d5;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --side: 17rem;
 
-    /* Schrift (Bootstrap-Variablen überschreiben) */
-    --bs-body-font-family: "Poppins", system-ui, sans-serif;
-    --bs-body-font-size: 1rem;
-    --bs-body-color: var(--text-color);
-    --bs-body-bg: var(--page-bg);
+    --bs-body-font-family: "Figtree", system-ui, sans-serif;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--ice);
+    --bs-border-color: var(--line);
+    --bs-link-color-rgb: 140, 47, 85;
+    --bs-link-hover-color-rgb: 61, 20, 40;
 }
 
+h1, h2, h3, legend { font-family: var(--display); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--water); outline-offset: 2px; }
 
-/* ========== 2. Navigationsleiste ========== */
-/* !important ist nötig, weil die Klasse bg-secondary-subtle in index.html
-   selbst mit !important arbeitet */
-header .navbar {
-    background-color: var(--nav-bg) !important;
-}
-
-.navbar-brand {
-    color: var(--nav-text) !important;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-}
-
-
-/* ========== 3. Buttons ========== */
-.btn-secondary {
-    --bs-btn-color: #ffffff;                    /* Schriftfarbe */
-    --bs-btn-bg: var(--main-color);             /* Hintergrund */
-    --bs-btn-border-color: var(--main-color);   /* Rahmen */
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-hover-bg: var(--main-color-hover);
-    --bs-btn-hover-border-color: var(--main-color-hover);
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: var(--main-color-hover);
-    --bs-btn-active-border-color: var(--main-color-hover);
-    --bs-btn-focus-shadow-rgb: var(--main-color-rgb);
-    --bs-btn-border-radius: 1rem;               /* runde Ecken */
-    --bs-btn-font-weight: 600;
-}
-
-
-/* ========== 4. Schriften in den Karten ========== */
-.card-title {
-    color: var(--heading-color);
-    font-weight: 600;
-}
-
-.card-text {
-    color: #555555;
-}
-
-/* ========== 5. Navigation ========== */
-.navbar .nav-link {
-    color: var(--nav-text);
-    opacity: 0.75;
-}
-
-.navbar .nav-link:hover,
-.navbar .nav-link:focus-visible,
-.navbar .nav-link.active {
-    color: var(--nav-text);
-    opacity: 1;
-}
-
-
-/* ========== 6. Scroll-Bühne mit grünem Balken ========== */
-body {
-    overflow-x: clip;   /* verhindert seitliches Scrollen wegen 100vw */
-}
-
-.features-stage {
+/* ========== 2. Seitenleiste (Handy: Leiste oben) ========== */
+.side {
+    position: sticky;
+    top: 0;
+    z-index: 1100;                 /* über der Karte */
     display: flex;
-    flex-direction: column;
-    height: 500vh;                    /* Länge der Scrollstrecke */
-    width: 100vw;                     /* volle Breite, auch ausserhalb des Containers */
-    margin-left: calc(50% - 50vw);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    padding: .9rem 1.25rem;
+    background: var(--rose);
+}
+.brand {
+    margin-right: auto;
+    font: 700 1.6rem/1 var(--display);
+    color: var(--snow);
+    text-decoration: none;
+}
+.side nav { display: flex; gap: .25rem; }
+.side .nav-link {
+    padding: .45rem .9rem;
+    border-radius: 2rem;
+    color: #ffe3ee;
+    font-weight: 600;
+}
+.side .nav-link:hover { color: var(--snow); }
+.side .nav-link.active { background: var(--beak); color: var(--ink); }
+
+main { padding: 2rem 1.25rem 4rem; }
+main > section { max-width: 68rem; margin-inline: auto; }
+
+@media (min-width: 992px) {
+    .side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--side);
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 2.5rem;
+        padding: 2.25rem 1.25rem;
+    }
+    .brand { margin: 0; padding-left: .9rem; font-size: 2.4rem; }
+    .side nav { flex-direction: column; }
+    .side .nav-link { padding: .7rem .9rem; font-size: 1.1rem; }
+    main { margin-left: var(--side); padding: 3.5rem 3rem 5rem; }
 }
 
-/* Der Bereich über dem Balken: bleibt beim Scrollen oben stehen */
-.stage-panels {
-    position: sticky;
-    top: var(--header-h, 4.5rem);     /* direkt unter der Navigation (Wert setzt app.js) */
-    z-index: 1;
-    display: grid;                    /* alle Paare liegen in derselben Zelle übereinander */
-    align-content: start;
-    height: calc(75vh - var(--header-h, 4.5rem));   /* feste Höhe: kein eigener Scrollbalken */
-    padding-block: 1rem;
-}
-
-.stage-panel {
-    grid-area: 1 / 1;
-    visibility: hidden;               /* GSAP blendet sie beim Scrollen ein */
-    opacity: 0;
-}
-
-/* Der grüne Balken: unteres Viertel, bleibt unten stehen */
-.stage-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    height: 15vh;
-    margin-top: auto;
-    background-color: var(--main-color);
-}
-
-
-/* ========== 7. Bewerbungsformular ========== */
-/* Abschnitte mit Überschrift (fieldset + legend) */
-.form-section {
+.page-title {
     margin-bottom: 2rem;
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -.02em;
 }
 
-.form-section legend {
-    float: none;                      /* legend soll im Textfluss bleiben */
-    width: 100%;
-    margin-bottom: 1rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 2px solid var(--main-color);
-    color: var(--heading-color);
-    font-size: 1.1rem;
-    font-weight: 600;
+/* ========== 3. Knöpfe und Felder ========== */
+.btn-secondary {
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: var(--beak);
+    --bs-btn-border-color: var(--beak);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-bg: var(--beak-dark);
+    --bs-btn-hover-border-color: var(--beak-dark);
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-bg: var(--beak-dark);
+    --bs-btn-active-border-color: var(--beak-dark);
+    --bs-btn-focus-shadow-rgb: 140, 47, 85;
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: 2rem;
+    --bs-btn-padding-x: 1.4rem;
+}
+.form-control, .form-select { border-radius: .6rem; padding: .65rem .85rem; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--water);
+    box-shadow: 0 0 0 .25rem rgba(140, 47, 85, .22);
+}
+.form-check-input:checked { background-color: var(--ink); border-color: var(--ink); }
+.spinner-border { color: var(--water); }
+
+/* ========== 4. To-Do-Liste ========== */
+#view-start { max-width: 44rem; }
+.todo-add { display: flex; gap: .6rem; margin-bottom: 1.5rem; }
+.todo-add .form-control { font-size: 1.15rem; border: 2px solid var(--ink); border-radius: 2rem; padding-inline: 1.4rem; }
+
+#todo-list { gap: .5rem; }
+#todo-list .list-group-item {
+    gap: .9rem !important;
+    padding: .9rem 1.1rem;
+    border: 0;
+    border-radius: .9rem;
+    overflow-wrap: anywhere;
+}
+#todo-list .form-check-input { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; }
+#todo-list .btn { --bs-btn-border-color: transparent; border-radius: 50%; width: 2.1rem; height: 2.1rem; }
+#todo-list:empty::after {
+    content: "Noch keine Aufgaben. Trage oben die erste ein.";
+    padding: 2.5rem 1rem;
+    border: 2px dashed var(--line);
+    border-radius: .9rem;
+    text-align: center;
 }
 
-/* Beschriftungen */
-#bewerbung-form .form-label {
-    font-weight: 600;
-    font-size: 0.9rem;
+/* ========== 5. Features: zwei Spalten ========== */
+.tiles { display: grid; gap: 1.25rem; align-items: start; }
+.tile-col { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1200px) {
+    .tiles { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
+.tile { padding: 1.5rem; background: var(--snow); border-radius: 1.25rem; }
+.tile h2 { font-size: 1.6rem; margin-bottom: .25rem; }
+.tile > p { margin-bottom: 1.25rem; color: #75475c; }
+.tile [id$="-output"]:not(:empty) { margin-bottom: 1.25rem; }
+#cat-output img { display: block; width: 100%; max-height: 28rem; object-fit: cover; }
+#stations-output .list-group-item:hover { background: var(--ice); }
+#map { height: 340px; isolation: isolate; }
 
-/* Eingabefelder und Auswahllisten: Hover und Fokus in der Hauptfarbe */
-#bewerbung-form .form-control,
-#bewerbung-form .form-select {
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+/* ========== 6. Bewerbung ========== */
+#view-bewerbung { max-width: 58rem; }
+#bewerbung-form { background: var(--snow); border-radius: 1.25rem; padding: 0 clamp(1.25rem, 4vw, 2.5rem) 2rem; }
+.form-section {
+    display: grid;
+    gap: 1rem 2rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--line);
 }
-
-#bewerbung-form .form-control:hover,
-#bewerbung-form .form-select:hover {
-    border-color: var(--main-color);
-    cursor: pointer;
+.form-section legend { float: left; width: 100%; margin: 0; font-size: 1.25rem; }
+.form-section > legend + * { clear: left; }
+@media (min-width: 768px) {
+    .form-section { grid-template-columns: 15rem minmax(0, 1fr); }
+    .form-section > legend + * { clear: none; }
 }
-
-#bewerbung-form .form-control:focus,
-#bewerbung-form .form-select:focus {
-    border-color: var(--main-color);
-    box-shadow: 0 0 0 0.25rem rgba(var(--main-color-rgb), 0.25);
-}
-
-/* Textfelder: Mauszeiger passend zum Schreiben (nicht bei Auswahl/Datei/Datum) */
-#bewerbung-form input[type="text"]:hover,
-#bewerbung-form input[type="email"]:hover,
-#bewerbung-form input[type="tel"]:hover,
-#bewerbung-form input[type="url"]:hover,
-#bewerbung-form textarea:hover {
-    cursor: text;
-}
-
-/* Textfeld nur senkrecht vergrösserbar, damit das Layout nicht bricht */
-#bewerbung-form textarea {
-    resize: vertical;
-}
-
-/* Datei-Auswahl-Button im Feld */
-#bewerbung-form .form-control[type="file"]::file-selector-button {
-    cursor: pointer;
-}
-
-/* Checkbox in der Hauptfarbe */
-#bewerbung-form .form-check-input {
-    cursor: pointer;
-}
-
-#bewerbung-form .form-check-input:hover {
-    border-color: var(--main-color);
-}
-
-#bewerbung-form .form-check-input:checked {
-    background-color: var(--main-color);
-    border-color: var(--main-color);
-}
-
-#bewerbung-form .form-check-input:focus {
-    border-color: var(--main-color);
-    box-shadow: 0 0 0 0.25rem rgba(var(--main-color-rgb), 0.25);
-}
-
-#bewerbung-form .form-check-label {
-    cursor: pointer;
-}
-
-/* Fehlerzustand erst nach Eingabe des Benutzers anzeigen */
+#bewerbung-form .form-label { font-weight: 600; }
+#bewerbung-form textarea { resize: vertical; }
 #bewerbung-form .form-control:user-invalid,
-#bewerbung-form .form-select:user-invalid {
-    border-color: var(--bs-danger);
-}
-
-/* Links: Hover, Fokus und gedrückt */
-#bewerbung-form a {
-    color: var(--main-color);
-    font-weight: 600;
-    text-underline-offset: 0.2em;
-}
-
-#bewerbung-form a:hover {
-    color: var(--main-color-hover);
-    text-decoration-thickness: 2px;
-}
-
-#bewerbung-form a:focus-visible {
-    outline: 2px solid var(--main-color);
-    outline-offset: 2px;
-    border-radius: 0.25rem;
-}
-
-#bewerbung-form a:active {
-    color: #000000;
-}
-
-/* Auswahllisten: ausgewählter Eintrag und Hover im gleichen Grün wie die Checkbox */
-#bewerbung-form .form-select option:checked {
-    background-color: var(--main-color);
-    color: #ffffff;
-}
-
-/* Moderne Browser (Chrome/Edge): Auswahlliste lässt sich komplett gestalten */
-@supports (appearance: base-select) {
-    #bewerbung-form .form-select,
-    #bewerbung-form .form-select::picker(select) {
-        appearance: base-select;
-    }
-
-    #bewerbung-form .form-select {
-        background-image: none;               /* eigener Pfeil des Browsers statt Bootstrap-Pfeil */
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    #bewerbung-form .form-select::picker(select) {
-        border: 1px solid var(--main-color);
-        border-radius: 0.5rem;
-        padding: 0.25rem;
-    }
-
-    #bewerbung-form .form-select option {
-        padding: 0.4rem 0.75rem;
-        border-radius: 0.375rem;
-        cursor: pointer;
-    }
-
-    #bewerbung-form .form-select option:hover,
-    #bewerbung-form .form-select option:focus-visible,
-    #bewerbung-form .form-select option:checked {
-        background-color: var(--main-color);
-        color: #ffffff;
-    }
-
-    #bewerbung-form .form-select option:checked::checkmark {
-        color: #ffffff;
-    }
-}
+#bewerbung-form .form-select:user-invalid { border-color: var(--bs-danger); }
+.form-actions { padding-top: 2rem; text-align: right; }
+.side :focus-visible { outline-color: var(--beak); }

@@ -679,3 +679,74 @@ bewerbungForm.addEventListener("submit", async (event) => {
         bewerbungMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 });
+
+// Animationen mit GSAP. Muss nach app.js geladen werden.
+(() => {
+    // Wer im System "Bewegung reduzieren" eingestellt hat, bekommt keine Animationen
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Von "from" zum normalen Zustand animieren, danach die Inline-Styles wieder entfernen
+    function reveal(targets, from, extra = {}) {
+        gsap.fromTo(targets,
+            { opacity: 0, ...from },
+            { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: "power3.out",
+              overwrite: true, clearProps: "opacity,transform", ...extra });
+    }
+
+    // ---------- Seitenwechsel: Inhalte erscheinen nacheinander ----------
+    function enterView(name) {
+        const view = document.getElementById("view-" + name);
+        const parts = view.querySelectorAll(".page-title, .todo-add, #todo-list, .tile, .form-section, .form-actions");
+        reveal(parts, { y: 28 }, { stagger: 0.07 });
+    }
+
+    document.querySelectorAll("[data-view]").forEach((link) => {
+        link.addEventListener("click", () => enterView(link.dataset.view));
+    });
+
+    // Beim ersten Laden: Seitenleiste und Startseite
+    reveal(".brand, .side .nav-link", { x: -20 }, { stagger: 0.08 });
+    enterView("start");
+
+    // ---------- To-Do: neue Aufgabe fällt in die Liste ----------
+    const list = document.getElementById("todo-list");
+
+    document.getElementById("todo-form").addEventListener("submit", () => {
+        if (list.lastElementChild) {
+            reveal(list.lastElementChild, { y: -24, scale: 0.95 }, { ease: "back.out(1.7)" });
+        }
+    });
+
+    // ---------- To-Do: Aufgabe rutscht beim Löschen hinaus ----------
+    let deleteNow = false;
+
+    // "true" = dieser Listener läuft vor dem Lösch-Code in app.js
+    list.addEventListener("click", (event) => {
+        const button = event.target.closest('[data-action="delete"]');
+        if (!button || deleteNow) return;
+
+        event.stopPropagation();   // noch nicht löschen
+        const item = button.closest("li");
+        const id = item.dataset.id;
+
+        gsap.to(item, {
+            opacity: 0, x: 80, duration: 0.3, ease: "power2.in",
+            onComplete: () => {
+                deleteNow = true;   // jetzt darf app.js wirklich löschen
+                list.querySelector(`li[data-id="${id}"] [data-action="delete"]`)?.click();
+                deleteNow = false;
+            }
+        });
+    }, true);
+
+    // ---------- Features: geladene Inhalte blenden weich ein ----------
+    const observer = new MutationObserver((changes) => {
+        changes.forEach(({ target }) => {
+            if (target.children.length) reveal(target.children, { y: 16 }, { stagger: 0.06 });
+        });
+    });
+
+    ["cat-output", "btc-output", "weather-output", "stations-output", "map-message"].forEach((id) => {
+        observer.observe(document.getElementById(id), { childList: true });
+    });
+})();
