@@ -593,22 +593,13 @@ function renderTodos() {
     }
 }
 
-async function initTodos() {
+function initTodos() {
     const saved = localStorage.getItem(TODO_KEY);
 
     if (saved) {
-        todos = JSON.parse(saved);
-    } else {
-        // Erster Start: Beispielaufgaben von der API holen
-        try {
-            const response = await fetch("https://dummyjson.com/todos?limit=5");
-            if (!response.ok) throw new Error("HTTP-Fehler: " + response.status);
-            const data = await response.json();   // { todos: [{ id, todo, completed }] }
-            todos = data.todos.map((t) => ({ id: t.id, text: t.todo, done: t.completed }));
-            saveTodos();
-        } catch (error) {
-            console.error(error);   // ohne API einfach mit leerer Liste starten
-        }
+        // alte Beispielaufgaben (IDs 1–5) entfernen
+        todos = JSON.parse(saved).filter((t) => t.id > 5);
+        saveTodos();
     }
     renderTodos();
 }
