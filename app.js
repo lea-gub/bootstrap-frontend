@@ -750,3 +750,194 @@ bewerbungForm.addEventListener("submit", async (event) => {
         observer.observe(document.getElementById(id), { childList: true });
     });
 })();
+
+// Features seitwärts scrollen (GSAP ScrollTrigger). Muss nach app.js geladen werden.
+(() => {
+    const section = document.getElementById("view-features");
+    const track = section.querySelector(".tiles");
+    let media = null;
+
+    function startSideways() {
+        media = gsap.matchMedia();
+
+        // Nur auf grossen Bildschirmen und wenn Bewegung erlaubt ist
+        media.add("(min-width: 992px) and (prefers-reduced-motion: no-preference)", () => {
+            section.classList.add("sideways");
+            if (weatherChart) weatherChart.reflow();
+
+            // So weit muss die Reihe nach links wandern
+            const distance = () => Math.max(0, track.scrollWidth - section.clientWidth);
+
+            const tween = gsap.to(track, {
+                x: () => -distance(),
+                ease: "none",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top top",
+                    end: () => "+=" + distance(),
+                    pin: true,          // Bereich bleibt stehen, während man scrollt
+                    scrub: 0.5,
+                    invalidateOnRefresh: true
+                }
+            });
+
+            // Mit der Tabulator-Taste angesteuerte Kacheln ins Bild holen
+            const showFocused = (event) => {
+                const tile = event.target.closest(".tile");
+                if (!tile || !event.target.matches(":focus-visible")) return;
+                const offset = Math.min(tile.offsetLeft - track.offsetLeft, distance());
+                window.scrollTo(0, tween.scrollTrigger.start + offset);
+            };
+            track.addEventListener("focusin", showFocused);
+
+            return () => {   // Aufräumen
+                track.removeEventListener("focusin", showFocused);
+                section.classList.remove("sideways");
+                if (weatherChart) weatherChart.reflow();
+            };
+        });
+    }
+
+    document.querySelectorAll("[data-view]").forEach((link) => {
+        link.addEventListener("click", () => {
+            // Beim Seitenwechsel alles zurücksetzen, sonst bleibt unten leerer Platz
+            media?.revert();
+            media = null;
+            window.scrollTo(0, 0);
+
+            if (link.dataset.view === "features") startSideways();
+        });
+    });
+})();
+
+// Zusätzliche Effekte mit GSAP. Muss nach app.js geladen werden.
+(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const random = gsap.utils.random;
+
+    function create(className, parent = document.body) {
+        const el = document.createElement("span");
+        el.className = className;
+        el.setAttribute("aria-hidden", "true");
+        parent.append(el);
+        return el;
+    }
+
+    // ---------- 1. Schwebende Blasen im Hintergrund ----------
+    for (let i = 0; i < 9; i++) {
+        const bubble = create("bubble");
+        const size = random(40, 180);
+        Object.assign(bubble.style, {
+            width: size + "px",
+            height: size + "px",
+            left: random(0, 95) + "vw",
+            top: random(0, 90) + "vh",
+            background: i % 2 ? "#ffe58a" : "#f8bfd4"
+        });
+        gsap.to(bubble, {
+            x: random(-80, 80), y: random(-100, 100),
+            duration: random(7, 14), ease: "sine.inOut", repeat: -1, yoyo: true
+        });
+    }
+
+    // ---------- 2. Titel: Buchstaben hüpfen nacheinander herein ----------
+    document.querySelectorAll(".page-title").forEach((title) => {
+        const words = title.textContent.trim().split(" ");
+        title.setAttribute("aria-label", words.join(" "));
+        title.textContent = "";
+
+        words.forEach((word) => {
+            const wrapper = create("word", title);
+            [...word].forEach((char) => (create("letter", wrapper).textContent = char));
+            title.append(" ");
+        });
+    });
+
+    function animateTitle(name) {
+        gsap.fromTo(`#view-${name} .letter`,
+            { y: 40, rotation: () => random(-30, 30), opacity: 0 },
+            { y: 0, rotation: 0, opacity: 1, duration: 0.7, ease: "back.out(2.5)",
+              stagger: 0.03, overwrite: true });
+    }
+
+    document.querySelectorAll("[data-view]").forEach((link) => {
+        link.addEventListener("click", () => animateTitle(link.dataset.view));
+    });
+    animateTitle("start");
+
+    // ---------- 3. Knöpfe: wachsen beim Darüberfahren, federn beim Klick ----------
+    document.querySelectorAll(".btn, .side .nav-link, .brand").forEach((button) => {
+        const scaleTo = (scale, ease = "power2.out") =>
+            gsap.to(button, { scale, duration: 0.35, ease, overwrite: "auto" });
+
+        button.addEventListener("pointerenter", () => scaleTo(1.08, "back.out(3)"));
+        button.addEventListener("pointerleave", () => scaleTo(1));
+        button.addEventListener("pointerdown", () => scaleTo(0.92));
+        button.addEventListener("pointerup", () => scaleTo(1.08, "elastic.out(1, 0.4)"));
+    });
+
+    // ---------- 4. Kacheln neigen sich zur Maus (nur mit Maus) ----------
+    if (window.matchMedia("(hover: hover)").matches) {
+        document.querySelectorAll(".tile").forEach((tile) => {
+            if (tile.querySelector("#map")) return;   // Karte soll ruhig bleiben
+
+            const tilt = (rotationX, rotationY, y) =>
+                gsap.to(tile, { rotationX, rotationY, y, transformPerspective: 900,
+                                duration: 0.4, overwrite: "auto" });
+
+            tile.addEventListener("pointermove", (event) => {
+                const box = tile.getBoundingClientRect();
+                const x = (event.clientX - box.left) / box.width - 0.5;
+                const y = (event.clientY - box.top) / box.height - 0.5;
+                tilt(y * -5, x * 5, -6);
+            });
+            tile.addEventListener("pointerleave", () => tilt(0, 0, 0));
+        });
+    }
+
+    // ---------- 5. Konfetti ----------
+    function burst(element, symbols, count = 22) {
+        const box = element.getBoundingClientRect();
+
+        for (let i = 0; i < count; i++) {
+            const particle = create("particle");
+            particle.textContent = gsap.utils.random(symbols);
+            particle.style.left = box.left + box.width / 2 + "px";
+            particle.style.top = box.top + box.height / 2 + "px";
+            particle.style.fontSize = random(14, 32) + "px";
+            particle.style.color = gsap.utils.random(["#a83e69", "#f08cb0", "#f2c500"]);
+
+            gsap.timeline({ onComplete: () => particle.remove() })
+                .to(particle, { x: random(-160, 160), y: random(-180, -40),
+                                rotation: random(-180, 180), duration: 0.6, ease: "power3.out" })
+                .to(particle, { y: "+=220", opacity: 0, duration: 0.8, ease: "power2.in" });
+        }
+    }
+
+    // Aufgabe abgehakt ("true": vor dem neu Zeichnen der Liste in app.js)
+    document.getElementById("todo-list").addEventListener("click", (event) => {
+        if (event.target.type === "checkbox" && event.target.checked) {
+            burst(event.target, ["●", "♥", "★"]);
+        }
+    }, true);
+
+    // Pinguine suchen: Pinguine fliegen
+    const penguinLink = document.querySelector('a[href*="pinguine"]');
+    penguinLink.addEventListener("click", () => burst(penguinLink, ["🐧"], 18));
+
+    // Bewerbung erfolgreich gesendet
+    const message = document.getElementById("bewerbung-message");
+    new MutationObserver(() => {
+        if (message.querySelector(".alert-success")) burst(message, ["●", "♥", "★"], 60);
+    }).observe(message, { childList: true });
+
+    // ---------- 6. Fortschrittsbalken beim Scrollen ----------
+    const line = create("progress-line");
+
+    function updateLine() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        gsap.to(line, { scaleX: max > 0 ? window.scrollY / max : 0, duration: 0.2, overwrite: true });
+    }
+    window.addEventListener("scroll", updateLine, { passive: true });
+})();

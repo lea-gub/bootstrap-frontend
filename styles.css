@@ -162,3 +162,53 @@ main > section { max-width: 68rem; margin-inline: auto; }
 #bewerbung-form .form-select:user-invalid { border-color: var(--bs-danger); }
 .form-actions { padding-top: 2rem; text-align: right; }
 .side :focus-visible { outline-color: var(--beak); }
+
+/* ========== 7. Features: seitwärts scrollen (Klasse setzt scroll.js) ========== */
+#view-features.sideways {
+    max-width: none;
+    height: 100vh;
+    padding-top: 2rem;
+    overflow: clip;
+}
+.sideways .tiles { display: flex; width: max-content; align-items: flex-start; }
+.sideways .tile-col { display: contents; }
+.sideways .tile {
+    width: 32rem;
+    max-height: calc(100vh - 11rem);
+    overflow-y: auto;
+}
+/* Reihenfolge: Karte und Stromtankstellen stehen nebeneinander */
+.sideways .tile-col:first-child .tile:nth-child(1) { order: 1; }   /* Wetter */
+.sideways .tile-col:last-child  .tile:nth-child(1) { order: 2; }   /* Bitcoin */
+.sideways .tile-col:first-child .tile:nth-child(2) { order: 3; }   /* Karte */
+.sideways .tile-col:last-child  .tile:nth-child(2) { order: 4; }   /* Stromtankstellen */
+.sideways .tile-col:first-child .tile:nth-child(3) { order: 5; }   /* Katzenbild */
+.sideways .tile-col:last-child  .tile:nth-child(3) { order: 6; }   /* Lieblingstier */
+
+/* ========== 8. Effekte (Elemente erzeugt effects.js) ========== */
+main { position: relative; z-index: 1; }
+.bubble {
+    position: fixed;
+    z-index: 0;                 /* hinter dem Inhalt */
+    border-radius: 50%;
+    opacity: .5;
+    pointer-events: none;
+}
+.particle {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    line-height: 1;
+}
+.progress-line {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1200;
+    height: 6px;
+    background: var(--beak);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+}
+.letter { display: inline-block; }
+.word { display: inline-block; white-space: nowrap; }
